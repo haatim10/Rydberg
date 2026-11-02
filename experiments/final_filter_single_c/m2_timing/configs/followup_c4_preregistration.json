@@ -1,0 +1,21 @@
+{
+  "status": "POST HOC follow-up (C4). Written after the C3 follow-up results were seen and before any C4 data. Does not change any frozen result.",
+  "parent_commit": "97d2337c",
+  "quirk": "For nominal SNR in (30, 31.25] dB the frozen receiver routes to the global start (SNR > 30-dB crossover) but its nearest tail/filter key is 30 dB, whose record is 'adaptive'. plans() flags a family mismatch and falls back to a zero-length EM tail (mismatch_fallback). Verified on a 0.05 dB scan over 20-60 dB and RSR {0,5,8,12,16,20}: mismatches occur only there, always (key 30, global).",
+  "arm": {
+    "C4": "Routing fix + C2 filter. On a family mismatch, take the EM-tail length from the nearest HIGHER SNR key of the same reference key whose record family equals the routed family (the 32.5 dB record: 10 steps at reference keys 12/20, 0 steps at key 5). Everything else in the routing, the learned starts, the EM update, the recovery check and its eligibility is unchanged. Then apply C2's final filter: noise scale, c = 4, beta = 1, wherever nominal SNR > 30 dB.",
+    "identity_check": "Outside the mismatch band C4 must equal C2 exactly (max abs difference 0); checked in every cell.",
+    "not_bit_identical_upstream": "C4 deliberately changes the receiver upstream of the final filter inside (30, 31.25] dB. Arm A remains the frozen receiver."
+  },
+  "comparison_arms": ["A", "C2", "C3", "C4"],
+  "seeds": {"draws": 2026110201, "heldout_pilots_and_noise": 2026103103, "ber_data": 2026110204, "bootstrap": 2026110205},
+  "settings": "same 396 cells as the C3 follow-up: 153 grid + off-grid SNR {31.25, 33.75, 36.25, 38.75, 47.5} on grid RSR + RSR {0, 8, 16} x 22 SNRs; 3 path regimes; 128 channels; 3 fits",
+  "metrics": "same as the main study and the C3 follow-up (cell NMSE dB of ratio of sums, mean-setting and pooled NMSE, BER via the existing detector, 20,000-draw block bootstrap)",
+  "questions": {
+    "Q1": "At 31.25 dB: is C4 never worse than A by > 1 dB, and how does it compare with C2 and C3 there? (pass if no 31.25 dB cell has C4 - A > 1 dB)",
+    "Q2": "Elsewhere: C4 must equal C2 exactly (no loss of C2's gains). Report C4 - C2 and C4 - C3 by scope.",
+    "Q3": "Main-study limits L1-L3 for C4 against A, descriptive (post hoc)."
+  },
+  "timing": "C4 is added to timing_interleaved.py (arms A, C2, C3, C4, order rotated per call). The cloud run is a labelled diagnostic only; the M2 run remains pending.",
+  "truth_use": "scoring only"
+}
