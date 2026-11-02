@@ -23,13 +23,14 @@ import torch
 
 from tcom_incumbent_guard_20261019 import risk_data
 from ..common import (REGIMES, GRID_SNRS, GRID_RSRS, SEEDS, SEED, physical_seed, engine, receiver_cache, observed, sha)
-from .arms import ARMS, arm_call, offline
+from .arms import TIMED_ARMS as ARMS, arm_call, offline, fixed_route
 
 HERE = Path(__file__).resolve().parent
 PRE = json.loads((HERE/'configs/followup_preregistration.json').read_text())['part_1_timing']
 CAP_MS = 10.74
 INDICES = (900, 901, 902)
-ORDERS = (('A', 'C2', 'C3'), ('C2', 'C3', 'A'), ('C3', 'A', 'C2'))
+ORDERS = tuple(ARMS[i:] + ARMS[:i] for i in range(len(ARMS)))
+EXTRA_SNRS = (31.25,)   # C4's routing fix acts only here; timed as a separate scope
 
 
 def cpu_name():
@@ -47,11 +48,12 @@ def worlds():
     out = []
     for regime, L in REGIMES.items():
         for rsr in GRID_RSRS:
-            a = risk_data.make_anchor(physical_seed(SEED['timing'], rsr), INDICES, L, rsr, snrs=GRID_SNRS,
+            a = risk_data.make_anchor(physical_seed(SEED['timing'], rsr), INDICES, L, rsr, snrs=GRID_SNRS + EXTRA_SNRS,
                                       holdout_seed=SEED['heldout_pilots_and_noise'])
             for j, index in enumerate(INDICES):
-                for snr in GRID_SNRS:
-                    out.append((dict(regime=regime, rsr=rsr, snr=snr, index=index), observed(a, snr).batch(slice(j, j + 1))))
+                for snr in GRID_SNRS + EXTRA_SNRS:
+                    out.append((dict(regime=regime, rsr=rsr, snr=snr, index=index, grid=snr in GRID_SNRS),
+                                observed(a, snr).batch(slice(j, j + 1))))
     return out
 
 
@@ -61,8 +63,9 @@ def stats(values):
                 max_ms=float(v.max()), mean_ms=float(v.mean()))
 
 
-SCOPES = dict(full_grid=lambda m: True, snr_30_60=lambda m: m['snr'] >= 30,
-              rsr5_above_30=lambda m: m['rsr'] == 5 and m['snr'] > 30)
+SCOPES = dict(full_grid=lambda m: m['grid'], snr_30_60=lambda m: m['grid'] and m['snr'] >= 30,
+              rsr5_above_30=lambda m: m['grid'] and m['rsr'] == 5 and m['snr'] > 30,
+              snr31p25_offgrid=lambda m: m['snr'] == 31.25)
 
 
 def main():
@@ -83,8 +86,12 @@ def main():
             continue
         cache = receiver_cache(obs, est)
         for i, seed in enumerate(SEEDS):
+            mismatch = fixed_route(obs)[4]
             for arm in ARMS:
-                diff = float(np.max(np.abs(arm_call(obs, seed, arm, est) - offline(cache, i, arm, obs))))
+                if arm == 'C4' and mismatch:
+                    continue          # C4 differs from C2 here by design; no offline reference
+                reference = offline(cache, i, 'C2' if arm == 'C4' else arm, obs)
+                diff = float(np.max(np.abs(arm_call(obs, seed, arm, est) - reference)))
                 assert diff == 0., (meta, arm, diff)
     for _, obs in (rows[0], next(r for r in rows if r[0]['rsr'] == 5 and r[0]['snr'] == 60)):
         for arm in ARMS:
@@ -97,7 +104,7 @@ def main():
         meta, obs = rows[wi]
         for si in rng.permutation(len(SEEDS)):
             seed = SEEDS[si]
-            for arm in ORDERS[call % 3]:
+            for arm in ORDERS[call % len(ORDERS)]:
                 tick = time.perf_counter_ns()
                 g = arm_call(obs, seed, arm, est)
                 ms = (time.perf_counter_ns() - tick)/1e6
@@ -116,8 +123,8 @@ def main():
     ratios = {arm: {k: summary[arm][k]['p90_ms']/summary['A'][k]['p90_ms'] for k in SCOPES} for arm in ARMS if arm != 'A'}
     # Paired per-call ratio: same world, fit and position block.
     paired = {}
-    for arm in ('C2', 'C3'):
-        a = {(r['call']): r['ms'] for r in samples['A']}
+    a = {r['call']: r['ms'] for r in samples['A']}
+    for arm in ARMS[1:]:
         paired[arm] = stats([r['ms']/a[r['call']] for r in samples[arm]])
     record = dict(tag=args.tag, is_m2=args.tag == 'm2', method=PRE['method'], limit=PRE['limit'], cap_ms=CAP_MS,
                   indices=INDICES, worlds=len(rows), calls_per_arm=len(samples['A']), online_offline_parity=parity,
