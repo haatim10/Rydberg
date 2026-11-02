@@ -26,9 +26,12 @@ from .arms import offline, arm_call, fixed_route
 ARMS = ('A', 'C2', 'C3', 'C4')
 
 HERE = Path(__file__).resolve().parent
-PRE = json.loads((HERE/'configs/followup_c4_preregistration.json').read_text())
+import os
+CONFIG = os.environ.get('C4_CONFIG', 'followup_c4_preregistration.json')
+TAG = 'confirm_c4' if CONFIG.startswith('confirm') else 'followup_c4'
+PRE = json.loads((HERE/'configs'/CONFIG).read_text())
 SEED = PRE['seeds']
-OUT = CACHE/'followup_c4'
+OUT = CACHE/TAG
 SNRS = tuple(sorted(GRID_SNRS + OFF_SNRS))
 RSRS = GRID_RSRS + (0., 8., 16.)
 BOOT = 20000
@@ -190,7 +193,7 @@ def analyze():
     summary = dict(label='POST HOC follow-up (C4)', aggregates=aggregates, Q1_31p25=q1, Q2_identity=q2,
                    limits_descriptive=limits, rows=rows, cell_sha256=hashes, bootstrap=dict(draws=BOOT, seed=SEED['bootstrap']))
     (HERE/'results').mkdir(exist_ok=True)
-    (HERE/'results/followup_c4_summary.json').write_text(json.dumps(summary, indent=1) + '\n')
+    (HERE/f'results/{TAG}_summary.json').write_text(json.dumps(summary, indent=1) + '\n')
     figure(rows)
     print(json.dumps(dict(Q1={k: v for k, v in q1.items() if k != 'cells'}, Q2=q2 | dict(mismatch_cells=len(q2['mismatch_cells'])),
                           limits=limits, scopes={k: {p: v['diff'][p] for p in ('C2-A', 'C3-A', 'C4-A', 'C4-C2', 'C4-C3')}
@@ -222,7 +225,7 @@ def figure(rows):
     fig.legend(h, l, loc='upper center', ncol=3, frameon=False)
     fig.tight_layout(rect=(0, 0, 1, .95))
     (HERE/'figures').mkdir(exist_ok=True)
-    fig.savefig(HERE/'figures/followup_c4.png', dpi=150)
+    fig.savefig(HERE/f'figures/{TAG}.png', dpi=150)
     plt.close(fig)
 
 

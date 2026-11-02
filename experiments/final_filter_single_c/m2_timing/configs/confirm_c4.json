@@ -1,0 +1,12 @@
+{
+  "status": "Confirmation of C4, frozen as defined in followup_c4_preregistration.json (commit 23d90998). Written before any confirmation data. Same code, new seeds; nothing is selected on these draws.",
+  "seeds": {"draws": 2026110211, "heldout_pilots_and_noise": 2026103103, "ber_data": 2026110214, "bootstrap": 2026110215},
+  "settings": "same 396 cells as the follow-ups",
+  "acceptance_vs_A": {
+    "L1": "mean-setting NMSE(C4) - NMSE(A) <= 0.3 dB over the 153-cell grid and over 30-60 dB",
+    "L2": "no grid setting worse than A by > 1.0 dB",
+    "L3": "no grid setting whose 95% bootstrap interval for BER(C4) - BER(A) lies entirely above zero",
+    "secondary": "the same per-setting checks over all 396 settings, reported",
+    "L4": "runtime: pending the Apple M2 run (timing_interleaved.py --tag m2)"
+  }
+}
