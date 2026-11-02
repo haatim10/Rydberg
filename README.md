@@ -56,6 +56,17 @@ These branches hold files that exist nowhere else. Keep them.
 | [`paper/paper1-restructure`](https://github.com/haatim10/Rydberg/tree/paper/paper1-restructure) | Paper 1 advisor restructure and the SPL2 structural-priors draft |
 | [`paper/paper2-style-rewrite`](https://github.com/haatim10/Rydberg/tree/paper/paper2-style-rewrite) | Paper 2 rewritten in Paper 1's style, with a number-invariance checker |
 
+### Follow-up studies (not merged)
+
+These build on `archive/complete`. Each has a report with its pre-registration,
+results and hashes.
+
+| Branch | Study | Outcome |
+| --- | --- | --- |
+| [`claude/gracious-dirac-q2eez2`](https://github.com/haatim10/Rydberg/tree/claude/gracious-dirac-q2eez2) | Uncertainty-scaled Hankel filter ([report](https://github.com/haatim10/Rydberg/blob/claude/gracious-dirac-q2eez2/experiments/uncertainty_filter/REPORT.md)) | Negative: failed its calibration gate; not adopted |
+| [`audit/uncertainty-filter-correction`](https://github.com/haatim10/Rydberg/tree/audit/uncertainty-filter-correction) | Correction to that calibration audit ([note](https://github.com/haatim10/Rydberg/blob/audit/uncertainty-filter-correction/experiments/uncertainty_filter/CORRECTION.md)) | Gate still fails; conclusion unchanged |
+| [`study/final-filter-single-constant`](https://github.com/haatim10/Rydberg/tree/study/final-filter-single-constant) | Can one constant replace the final-filter table? ([report](https://github.com/haatim10/Rydberg/blob/study/final-filter-single-constant/experiments/final_filter_single_c/REPORT.md)) | c = 4 above 30 dB plus a 31.25 dB routing fix (C4) passes every accuracy and BER limit, confirmed on new data; Apple M2 timing still pending |
+
 ### History snapshots
 
 Read-only. Everything in these is also in `archive/complete`; they keep older
@@ -109,7 +120,7 @@ weights and compact audit evidence. It is not a complete backup of the approxima
 - [Reproduction guide](https://github.com/haatim10/Rydberg/blob/archive/complete/docs/REPRODUCING.md)
 
 Published URformer accuracy remains unreproduced. Both later audits retain their
-negative findings. The proposed uncertainty-based filter has not been implemented.
+negative findings. The proposed uncertainty-based filter was tested and not adopted (see Follow-up studies).
 
 ## This branch: Track-A code
 
