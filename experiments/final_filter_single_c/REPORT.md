@@ -533,3 +533,25 @@ reported scope that is outside the 10.74 ms limit scopes.
 - Its adoption still hinges on the M2 timing (A2). It also changes the frozen
   routing, a receiver change rather than a filter change, so it would need the
   same freeze-then-test treatment as the main study before going into the paper.
+
+## A6. Confirmation of C4 (frozen, new seeds)
+
+C4 was frozen exactly as defined in A5 and tested once on new draws
+(seed 2026110211, 396 cells × 128 channels × 3 fits). Nothing was selected on these
+draws. Plan: [m2_timing/configs/confirm_c4.json](m2_timing/configs/confirm_c4.json).
+
+| Limit (vs table) | Result | Verdict |
+| --- | --- | --- |
+| L1 full grid / 30–60 dB (≤ +0.3 dB) | -0.70 / -1.33 dB | pass |
+| L2 worst grid setting (≤ +1.0 dB) | +0.07 dB (`random3to7_rsr12_snr32.5`) | pass |
+| L3 grid settings with BER harm | 0 | pass |
+| L4 runtime (absolute 10.74 ms on the M2) | — | pending (M2 run, A2) |
+| Secondary: all 396 settings | worst +0.07 dB; 0 with BER harm | pass |
+
+- At 31.25 dB C4 beats the table by 4.72 dB on average.
+- Off-grid SNRs: -2.17 dB. RSR 0: -2.50 dB.
+  RSR 8: -2.23 dB. RSR 16: -0.44 dB.
+- Outside the 31.25 dB band, C4 is identical to C2: yes.
+
+**Status:** C4 meets every accuracy and BER limit on confirmation data.
+It replaces the table only once the M2 timing (A2) passes.

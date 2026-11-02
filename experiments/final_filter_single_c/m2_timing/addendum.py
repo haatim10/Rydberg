@@ -160,7 +160,47 @@ Mean-setting NMSE (dB) and differences:
     c4_path = HERE/'results/followup_c4_summary.json'
     if c4_path.exists():
         text += c4_section(json.loads(c4_path.read_text()))
+    confirm = HERE/'results/confirm_c4_summary.json'
+    if confirm.exists():
+        text += confirm_section(json.loads(confirm.read_text()), m2)
     (HERE/'ADDENDUM.md').write_text(text.lstrip('\n'))
+
+
+def confirm_section(s, m2):
+    """A6: one confirmation run of the frozen C4 on new seeds against the main-study limits."""
+    lim, ag = s['limits_descriptive'], s['aggregates']
+    l1 = lim['L1_full'] <= .3 and lim['L1_30_60'] <= .3
+    l2 = lim['L2_worst_db'] <= 1.
+    l3 = not lim['L3_cells']
+    ok = lambda b: 'pass' if b else '**fail**'
+    if m2 is None:
+        l4 = 'pending (M2 run, A2)'
+    else:
+        cap = m2['summary']['C4']['absolute_cap']
+        l4 = ok(cap['full_grid_and_snr_30_60']) + ' (full grid and 30–60 dB); RSR 5 > 30 dB: ' + ok(cap['rsr5_above_30'])
+    return f"""
+## A6. Confirmation of C4 (frozen, new seeds)
+
+C4 was frozen exactly as defined in A5 and tested once on new draws
+(seed 2026110211, 396 cells × 128 channels × 3 fits). Nothing was selected on these
+draws. Plan: [m2_timing/configs/confirm_c4.json](m2_timing/configs/confirm_c4.json).
+
+| Limit (vs table) | Result | Verdict |
+| --- | --- | --- |
+| L1 full grid / 30–60 dB (≤ +0.3 dB) | {f(lim['L1_full'], sign=True)} / {f(lim['L1_30_60'], sign=True)} dB | {ok(l1)} |
+| L2 worst grid setting (≤ +1.0 dB) | {f(lim['L2_worst_db'], sign=True)} dB (`{lim['L2_worst']}`) | {ok(l2)} |
+| L3 grid settings with BER harm | {len(lim['L3_cells'])} | {ok(l3)} |
+| L4 runtime (absolute 10.74 ms on the M2) | — | {l4} |
+| Secondary: all 396 settings | worst {f(lim['all_cells_worst_db'], sign=True)} dB; {len(lim['all_cells_ber_harm'])} with BER harm | {ok(lim['all_cells_worst_db'] <= 1. and not lim['all_cells_ber_harm'])} |
+
+- At 31.25 dB C4 beats the table by {f(-ag['snr31.25']['diff']['C4-A']['point'])} dB on average.
+- Off-grid SNRs: {f(ag['offgrid_snr']['diff']['C4-A']['point'], sign=True)} dB. RSR 0: {f(ag['rsr0']['diff']['C4-A']['point'], sign=True)} dB.
+  RSR 8: {f(ag['rsr8']['diff']['C4-A']['point'], sign=True)} dB. RSR 16: {f(ag['rsr16']['diff']['C4-A']['point'], sign=True)} dB.
+- Outside the 31.25 dB band, C4 is identical to C2: {'yes' if s['Q2_identity']['identical_outside_band'] else '**no**'}.
+
+**Status:** C4 {'meets every accuracy and BER limit' if (l1 and l2 and l3) else 'does **not** meet every accuracy/BER limit'} on confirmation data.
+{'It replaces the table only once the M2 timing (A2) passes.' if m2 is None else ''}
+"""
 
 
 def c4_section(s):
