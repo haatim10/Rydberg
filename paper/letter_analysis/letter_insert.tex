@@ -1,0 +1,30 @@
+% Insert after the receiver algorithm. Add the entries in references.bib.
+\subsection{Convergence and Inference Complexity}
+Let \(\mathcal L\) be the summed pilot negative log-likelihood, \(S\)
+have full row rank, and \(v>0\). With \(D=G_{\rm EM}-G\), the EM
+surrogate~\cite{dempster1977em} bounds the loss decrease by
+\begin{equation}
+ \mathcal L(G)-\mathcal L(G+\gamma D)
+ \ge \frac{\gamma(2-\gamma)}{v}\|DS\|_F^2 .
+\end{equation}
+Thus the measurement update decreases the loss for \(0<\gamma<2\)
+unless \(D=0\). For repeated EM-only updates with steps bounded away
+from \(0\) and \(2\), the loss converges and the gradient tends to zero.
+This includes the optional exact EM tail if continued indefinitely.
+The Hankel filter can increase the loss, so the learned stages use a
+fixed depth \(T\).
+In a separate diagnostic, 40 extra EM updates lowered fitting loss
+but worsened NMSE by \(2.9\)--\(3.5\) dB at 10 dB SNR.
+
+For \(N\) sensors, \(K\) users and \(P\) fitting pilots, spectral
+initialization costs \(O(NP(K+1)^2+N(K+1)^3)\).
+The pilot solve costs \(O(PK^2+K^3)\) once per EM block, and each
+subsequent EM update costs \(O(NKP)\). The dense per-user Hankel work
+costs \(O(KN^3)\) per structured stage. The main path therefore costs
+\begin{multline}
+ O\bigl(NP(K+1)^2+N(K+1)^3+PK^2+K^3\\
+ {}+(T+J)NKP+(T+F)KN^3\bigr),
+\end{multline}
+where \(J\) is the number of extra EM steps and \(F\in\{0,1\}\)
+indicates the final filter. A triggered algebraic recovery adds
+a \(P\times(K^2+2K)\) real least-squares solve and its own EM tail.
