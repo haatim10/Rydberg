@@ -17,6 +17,19 @@ negative complete-data surrogate as a function of candidate \(X\) is
 \(\Psi_G(X)=\|XS+B-Q\|_F^2/v\), up to a constant. It is minimized
 by \(G_{\rm EM}=(Q-B)S^HA^{-1}\).
 
+To obtain \(Q\), write an unobserved field entry as \(Y=ze^{j\phi}\).
+For current mean \(\mu=|\mu|e^{j\theta}\), the conditional density is
+\begin{equation}
+ p(\phi\mid z,\mu)=\frac{\exp(\kappa\cos(\phi-\theta))}
+ {2\pi I_0(\kappa)},\qquad \kappa=2z|\mu|/v.
+\end{equation}
+Its first circular moment is
+\(Q=z[I_1(\kappa)/I_0(\kappa)]e^{j\theta}\), with \(Q=0\) at
+\(\mu=0\). Expanding
+\(\mathbb E[\|Y-XS-B\|_F^2\mid Z,G]\) gives
+\(\|XS+B-Q\|_F^2\) plus a term independent of \(X\).
+This proves the stated surrogate and M-step.
+
 The normal equations give
 \(\Psi_G(X)-\Psi_G(G_{\rm EM})=\|(X-G_{\rm EM})S\|_F^2/v\).
 With \(D=G_{\rm EM}-G\) and \(X=G+\gamma D\), the standard EM
@@ -26,6 +39,14 @@ majorization inequality~\cite{dempster1977em} then gives
  &\ge \Psi_G(G)-\Psi_G(X) \nonumber\\
  &=\gamma(2-\gamma)\|DS\|_F^2/v. \label{eq:descent}
 \end{align}
+For completeness, with \(p_G=p(Y\mid Z,G)\), the EM identity is
+\begin{equation}
+ \mathcal L(G)-\mathcal L(X)
+ =\Psi_G(G)-\Psi_G(X)+
+ \operatorname{KL}(p_G\,\|\,p_X).
+\end{equation}
+The nonnegativity of the Kullback--Leibler divergence proves the
+majorization inequality used in \eqref{eq:descent}.
 The decrease is strict when \(D\ne0\) and \(0<\gamma<2\).
 Here the step learned in each structured stage has
 \(\gamma=2\,\mathrm{sigmoid}(\theta)\), while the EM tail sets
@@ -63,6 +84,39 @@ Its Hankel update follows each relaxed EM step and has no
 likelihood acceptance check at that point. A separate acceptance check
 can lower the loss of the selected final estimate relative to its
 incumbent, and concerns only that comparison.
+
+\section{One Hankel correction}
+For fixed \(\tau>0\), write a lifted channel as
+\(H=U\operatorname{diag}(\sigma_i)V^H\in\mathbb C^{m\times q}\),
+where \(m\ge q\). The smooth filter is
+\begin{equation}
+ F_\tau(H)=H-\tau^2H(H^HH+\tau^2I)^{-1}.
+\end{equation}
+Its singular values are \(f_\tau(\sigma)=\sigma^3/(\sigma^2+\tau^2)\).
+Since \(0\le f_\tau(\sigma)\le\sigma\),
+\(\|F_\tau(H)\|_F\le\|H\|_F\).
+Moreover,
+\(\sigma-f_\tau(\sigma)=\sigma\tau^2/(\sigma^2+\tau^2)\le\tau/2\).
+Squaring and summing over at most \(q\) singular values gives
+\(\|F_\tau(H)-H\|_F\le\sqrt q\,\tau/2\).
+
+Let \(\mathcal H\) denote lifting and
+\(\mathcal H^\dagger\) antidiagonal averaging. If \(d_i\) counts
+the appearances of entry \(i\) in the lift, define
+\(\|g\|_D^2=\sum_i d_i|g_i|^2=\|\mathcal H(g)\|_F^2\).
+The map \(\mathcal H\mathcal H^\dagger\) is an orthogonal
+projection in Frobenius norm. For each realized
+\(\beta\in[0,1]\), the filtered channel
+\(g^+=(1-\beta)g+\beta\mathcal H^\dagger F_\tau(\mathcal H(g))\)
+therefore satisfies
+\begin{equation}
+ \|g^+\|_D\le\|g\|_D,\qquad
+ \|g^+-g\|_D\le\beta\sqrt q\,\tau/2.
+\end{equation}
+These follow from the projection's norm bound and the triangle
+inequality. They bound one correction's magnitude. A contraction
+between two inputs would require an additional argument about
+the input-dependent controller.
 
 \section{Online operation counts}
 Let \(N,K,P\) be the sensor, user, and fitting-pilot counts.
