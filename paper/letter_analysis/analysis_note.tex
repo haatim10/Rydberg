@@ -118,6 +118,75 @@ inequality. They bound one correction's magnitude. A contraction
 between two inputs would require an additional argument about
 the input-dependent controller.
 
+\section{Boundedness of the combined EM--Hankel stages}
+Fix finite measurements \(Z\), reference \(B\), full-row-rank pilots
+\(S\), and \(v>0\). For a matrix \(X=[x_1,\ldots,x_K]\), define
+\(\|X\|_{\mathcal H}^2=\sum_k\|\mathcal H(x_k)\|_F^2\).
+With the multiplicities \(d_i\) defined above,
+\begin{equation}
+ \|X\|_F\le\|X\|_{\mathcal H}\le\sqrt{d_{\max}}\|X\|_F,
+ \qquad d_{\max}=\max_i d_i.
+\end{equation}
+Every entry appears at least once, so this is a norm.
+Let \(R=S^H(SS^H)^{-1}\) and
+\begin{equation}
+ C=\sqrt{d_{\max}}(\|Z\|_F+\|B\|_F)\|R\|_2.
+\end{equation}
+The posterior is an average of complex fields of known magnitude,
+so \(|Q_{np}|\le Z_{np}\). Equivalently, the Bessel ratio lies in
+\([0,1)\) for finite nonnegative arguments. For every current \(G\),
+\begin{align}
+ \|G_{\rm EM}\|_{\mathcal H}
+ &\le\sqrt{d_{\max}}\|(Q-B)R\|_F\nonumber\\
+ &\le\sqrt{d_{\max}}(\|Z\|_F+\|B\|_F)\|R\|_2=C.
+\end{align}
+This bound is independent of the current channel estimate. Full
+row rank makes \(C\) finite, although ill-conditioned pilots can make
+it large.
+
+Let \(\mathcal F_t\) be the complete per-user Hankel filter and
+mixing operation at stage \(t\). The preceding filter proof holds
+for every realized \(\tau_{t,k}>0\) and
+\(\beta_{t,k}\in[0,1]\). Applying it separately to each user
+and summing gives
+\(\|\mathcal F_t(X)\|_{\mathcal H}\le\|X\|_{\mathcal H}\).
+It therefore remains valid when the controller computes these
+quantities from \(X\).
+The combined stage is
+\(G^{t+1}=\mathcal F_t((1-\gamma_t)G^t+
+\gamma_tG_{\rm EM}^t)\), so
+\begin{align}
+ \|G^{t+1}\|_{\mathcal H}
+ &\le |1-\gamma_t|\|G^t\|_{\mathcal H}+\gamma_t C\nonumber\\
+ &\le \rho\|G^t\|_{\mathcal H}+\bar\gamma C ,
+\end{align}
+where \(\rho=\max_{0\le t<T}|1-\gamma_t|<1\) and
+\(\bar\gamma=\max_{0\le t<T}\gamma_t\).
+Induction yields the explicit bound
+\begin{equation}
+ \|G^t\|_{\mathcal H}\le
+ \rho^t\|G^0\|_{\mathcal H}
+ +\bar\gamma C\frac{1-\rho^t}{1-\rho},
+ \quad 0\le t\le T .
+\end{equation}
+All \(T\) learned steps satisfy \(0<\gamma_t<2\) by their sigmoid
+parameterization, so a finite frozen schedule has \(\rho<1\).
+Exact EM-tail steps have \(\gamma=1\) and obey the same recurrence
+with an identity filter. A final Hankel filter cannot increase the
+weighted norm. For a hypothetical infinite extension, the same
+bound is uniform if \(\sup_t|1-\gamma_t|<1\) and
+\(\sup_t\gamma_t<\infty\) hold.
+
+This result concerns the EM--Hankel path. An algebraic recovery
+candidate uses a different initialization. Its valid, finite estimate
+followed by EM and filtering has its own bound. Choosing between
+two such estimates retains a bound given by the larger of the two.
+The actual receiver uses a finite stage budget. This boundedness
+argument supplies no fixed-point or stationary-point convergence
+guarantee for the complete learned update. It is also a bound for
+fixed observations and pilots, rather than a robustness statement
+uniform over nearly singular pilot matrices.
+
 \section{Online operation counts}
 Let \(N,K,P\) be the sensor, user, and fitting-pilot counts.
 For the \(m\times q\) Hankel lift, \(q=\lceil N/2\rceil\)
