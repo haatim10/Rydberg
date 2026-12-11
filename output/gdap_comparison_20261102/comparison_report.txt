@@ -1,0 +1,236 @@
+GDAP COMPARISON: AFFINE, NOISY MULTIUSER RYDBERG MODEL
+
+Completed audited paired comparison. This replays the existing test bank; it is not a new independent confirmation of the previously developed receiver.
+Start with gdap_receiver_nmse_extended_ordinary.png (-10 to 20 dB), then gdap_receiver_nmse_extended_full.png (-10 to 60 dB). Both are supplied as PDF and SVG too.
+Main grid: N=32, K=3, P=30; references 5/12/20 dB; paths 2, 4, random 3-7; 17 SNR values from 0 to 60 dB.
+128 channels per reference/path group; 1,152 independent channels; 19,584 coupled SNR cases.
+All methods are evaluated on the same channels and receive the same pilot observations, pilots, known reference and noise variance. BER uses the same data observations and detector.
+GDAP/Fast GDAP are affine/per-user adaptations of Zhang, Chen and Wei (ISIT 2025), not reproductions of their noiseless MATLAB setting.
+Paper: https://doi.org/10.1109/ISIT63088.2025.11195637
+Original code: https://github.com/Aragornll-Zhang/spec_sparse_pr/tree/6b3ace912331eefcfdebd207179adb5a3f67c7b7
+
+MATCHED CLASSICAL SETTINGS
+Common reference-aware spectral initializer. First 21 pilots fit; last 9 select rank 1-16 separately per method using withheld Rician NLL.
+25 updates per rank candidate; restart on all 30 pilots; 100 final updates. GDAP, Fast GDAP and HS1 use one Hankel sweep; HS4 retains four as a separate control.
+GDAP retains amplitude least squares and unprojected backtracking. Initial step NP/||S||_2^2 accounts for structured sensing-operator scale.
+Each user has a separate spatial Hankel lift. The reference stays inside the magnitude. Channel truth and true path count never enter estimation or rank selection.
+Fast GDAP uses previous rank-r factors for tangent projection; the small-pencil implementation uses an explicit tangent projection when a 2r-column reduced factorization is unsuitable.
+Learned checkpoints/policy remain frozen, including their own 10-stage schedules. Neural fits average metrics, not channel estimates.
+Problem settings, input information and hard-rank budgets are matched; intrinsic algorithm operations and pretrained-model histories are not made artificially identical.
+
+ALL 153 SETTINGS: PRIMARY 100-UPDATE CLASSICAL RESULTS
+Method | NMSE (dB) | pooled linear NMSE | BER (%) | severe NMSE >1 (%) | gain over GDAP (dB)
+Affine GDAP | -37.259086 | 0.0141656776 | 0.649047 | 0.0357 | +0.000000
+Affine Fast GDAP | -38.369631 | 0.0143049085 | 0.652784 | 0.0460 | +1.110545
+Rician HS-GS, 1 sweep | -39.827994 | 0.0105205891 | 0.575645 | 0.0051 | +2.568908
+Rician HS-GS, 4 sweeps | -39.675865 | 0.0115894452 | 0.596695 | 0.0051 | +2.416779
+Rician EM100 | -30.562237 | 0.0283921464 | 0.828828 | 0.0306 | -6.696849
+Learned controller | -26.507741 | 0.0332408159 | 0.634079 | 0.0000 | -10.751345
+Complete proposed receiver | -38.620221 | 0.00897384252 | 0.522496 | 0.0000 | +1.361135
+Sparse + EM | -31.895492 | 0.00868524959 | 0.489159 | 0.0000 | -5.363594
+
+REGIONAL RESULTS AND PAIRED UNCERTAINTY
+Positive gain or BER reduction favors the named method over affine GDAP.
+Declared whole-grid HS1 and complete-receiver contrasts use 98.75% familywise-adjusted intervals; other intervals are descriptive 95%.
+
+ALL 153 SETTINGS (153 conditions)
+Method | NMSE (dB) | gain over GDAP (dB), interval | BER (%) | BER reduction (percentage points), interval
+Affine GDAP | -37.259086 | +0.000000, 95% [+0.000000, +0.000000] | 0.649047 | +0.000000, 95% [+0.000000, +0.000000]
+Affine Fast GDAP | -38.369631 | +1.110545, 95% [-0.257784, +1.755631] | 0.652784 | -0.003737, 95% [-0.007659, +0.000080]
+Rician HS-GS, 1 sweep | -39.827994 | +2.568908, 98.75% [+0.919939, +3.182064] | 0.575645 | +0.073402, 98.75% [+0.061647, +0.085316]
+Rician HS-GS, 4 sweeps | -39.675865 | +2.416779, 95% [+0.922422, +2.952722] | 0.596695 | +0.052352, 95% [+0.042778, +0.062046]
+Rician EM100 | -30.562237 | -6.696849, 95% [-8.252286, -5.674084] | 0.828828 | -0.179781, 95% [-0.191868, -0.167614]
+Learned controller | -26.507741 | -10.751345, 95% [-12.242905, -10.183494] | 0.634079 | +0.014968, 95% [-0.001286, +0.030872]
+Complete proposed receiver | -38.620221 | +1.361135, 98.75% [-0.410204, +2.004491] | 0.522496 | +0.126552, 98.75% [+0.113759, +0.139654]
+Sparse + EM | -31.895492 | -5.363594, 95% [-6.896581, -4.554470] | 0.489159 | +0.159888, 95% [+0.149449, +0.170566]
+Lowest observed mean-setting NMSE among primary-budget methods: Rician HS-GS, 1 sweep.
+Lowest observed BER: Sparse + EM. These are descriptive rankings on this grid.
+
+ORDINARY SNR: 0-20 dB (45 conditions)
+Method | NMSE (dB) | gain over GDAP (dB), interval | BER (%) | BER reduction (percentage points), interval
+Affine GDAP | -19.993981 | +0.000000, 95% [+0.000000, +0.000000] | 2.206715 | +0.000000, 95% [+0.000000, +0.000000]
+Affine Fast GDAP | -19.805112 | -0.188869, 95% [-0.225221, -0.153807] | 2.219419 | -0.012704, 95% [-0.026042, +0.000271]
+Rician HS-GS, 1 sweep | -20.499597 | +0.505616, 95% [+0.425166, +0.592422] | 1.957149 | +0.249566, 95% [+0.218144, +0.281530]
+Rician HS-GS, 4 sweeps | -20.104177 | +0.110196, 95% [+0.027430, +0.198643] | 2.028718 | +0.177997, 95% [+0.145445, +0.210956]
+Rician EM100 | -15.116997 | -4.876984, 95% [-5.037745, -4.699062] | 2.814987 | -0.608272, 95% [-0.648827, -0.567355]
+Learned controller | -20.241756 | +0.247775, 95% [+0.115370, +0.373052] | 1.776440 | +0.430275, 95% [+0.395463, +0.464742]
+Complete proposed receiver | -20.241756 | +0.247775, 95% [+0.115370, +0.373052] | 1.776440 | +0.430275, 95% [+0.395463, +0.464742]
+Sparse + EM | -18.964081 | -1.029900, 95% [-1.154250, -0.892610] | 1.662191 | +0.544524, 95% [+0.509078, +0.580829]
+Lowest observed mean-setting NMSE among primary-budget methods: Rician HS-GS, 1 sweep.
+Lowest observed BER: Sparse + EM. These are descriptive rankings on this grid.
+
+WEAK-REFERENCE TARGET: RSR 5 dB, SNR >30 dB (24 conditions)
+Method | NMSE (dB) | gain over GDAP (dB), interval | BER (%) | BER reduction (percentage points), interval
+Affine GDAP | -50.083780 | +0.000000, 95% [+0.000000, +0.000000] | 0.000000 | +0.000000, 95% [+0.000000, +0.000000]
+Affine Fast GDAP | -48.597376 | -1.486404, 95% [-2.554306, +0.189006] | 0.000000 | +0.000000, 95% [+0.000000, +0.000000]
+Rician HS-GS, 1 sweep | -51.301103 | +1.217322, 95% [+0.835806, +1.926111] | 0.000000 | +0.000000, 95% [+0.000000, +0.000000]
+Rician HS-GS, 4 sweeps | -52.571490 | +2.487710, 95% [+0.462541, +4.024318] | 0.000000 | +0.000000, 95% [+0.000000, +0.000000]
+Rician EM100 | -24.969832 | -25.113948, 95% [-28.017564, -19.547866] | 0.003560 | -0.003560, 95% [-0.010681, +0.000000]
+Learned controller | -24.682292 | -25.401489, 95% [-27.489978, -23.750465] | 0.416734 | -0.416734, 95% [-0.488621, -0.353721]
+Complete proposed receiver | -48.643835 | -1.439946, 95% [-3.337652, -0.243043] | 0.000000 | +0.000000, 95% [+0.000000, +0.000000]
+Sparse + EM | -25.607369 | -24.476411, 95% [-27.210283, -20.842961] | 0.001441 | -0.001441, 95% [-0.003899, +0.000000]
+Lowest observed mean-setting NMSE among primary-budget methods: Rician HS-GS, 4 sweeps.
+Lowest observed BER: Affine GDAP, Affine Fast GDAP, Rician HS-GS, 1 sweep, Rician HS-GS, 4 sweeps, Complete proposed receiver. These are descriptive rankings on this grid.
+
+HIGH SNR: >=40 dB (45 conditions)
+Method | NMSE (dB) | gain over GDAP (dB), interval | BER (%) | BER reduction (percentage points), interval
+Affine GDAP | -50.570434 | +0.000000, 95% [+0.000000, +0.000000] | 0.000000 | +0.000000, 95% [+0.000000, +0.000000]
+Affine Fast GDAP | -53.885067 | +3.314633, 95% [-0.315530, +5.034545] | 0.000000 | +0.000000, 95% [+0.000000, +0.000000]
+Rician HS-GS, 1 sweep | -57.330819 | +6.760385, 95% [+2.985050, +7.792405] | 0.000000 | +0.000000, 95% [+0.000000, +0.000000]
+Rician HS-GS, 4 sweeps | -57.774235 | +7.203801, 95% [+3.198108, +8.337073] | 0.000000 | +0.000000, 95% [+0.000000, +0.000000]
+Rician EM100 | -43.930143 | -6.640291, 95% [-10.614996, -4.867617] | 0.001130 | -0.001130, 95% [-0.003391, +0.000000]
+Learned controller | -20.707943 | -29.862491, 95% [-33.832450, -28.727731] | 0.377378 | -0.377378, 95% [-0.418099, -0.338677]
+Complete proposed receiver | -56.743762 | +6.173328, 95% [+2.122285, +7.175907] | 0.000000 | +0.000000, 95% [+0.000000, +0.000000]
+Sparse + EM | -44.052437 | -6.517997, 95% [-10.485065, -5.068249] | 0.000633 | -0.000633, 95% [-0.001673, +0.000000]
+Lowest observed mean-setting NMSE among primary-budget methods: Rician HS-GS, 4 sweeps.
+Lowest observed BER: Affine GDAP, Affine Fast GDAP, Rician HS-GS, 1 sweep, Rician HS-GS, 4 sweeps, Complete proposed receiver. These are descriptive rankings on this grid.
+
+DECLARED WHOLE-GRID CONTRASTS
+Rician HS-GS, 1 sweep versus affine GDAP: NMSE, the adjusted paired interval favors this method; BER, the adjusted paired interval favors this method.
+Complete proposed receiver versus affine GDAP: NMSE, the interval includes zero; a directional improvement is not established; BER, the adjusted paired interval favors this method.
+
+REQUESTED NEGATIVE-SNR RANGE EXTENSION: -10 AND -5 dB
+The separately frozen extension adds 18 settings and 2,304 SNR cases on the same 1,152 physical anchors. It adds no independent channels.
+The displayed augmented grid has 171 settings and 21,888 SNR cases. Original 153-setting primary tests, regional definitions and pooled summaries remain unchanged.
+All estimator settings, rank-search budgets, checkpoints and receiver lookup/clamping rules remain fixed. No retraining or test-driven adjustment is introduced.
+The following negative-only results use descriptive paired 95% intervals. No extra runtime claim is made for the added SNRs.
+Method | NMSE (dB) | gain over GDAP (dB), 95% interval | BER (%) | BER reduction (percentage points), 95% interval
+Affine GDAP | 1.907925 | +0.000000 [+0.000000, +0.000000] | 37.561487 | +0.000000 [+0.000000, +0.000000]
+Affine Fast GDAP | 1.912735 | -0.004810 [-0.024038, +0.014331] | 37.534813 | +0.026675 [-0.036960, +0.090199]
+Rician HS-GS, 1 sweep | -0.816624 | +2.724549 [+2.656940, +2.792468] | 35.563264 | +1.998223 [+1.820656, +2.172286]
+Rician HS-GS, 4 sweeps | -0.623716 | +2.531641 [+2.461769, +2.602673] | 35.854990 | +1.706498 [+1.529493, +1.882595]
+Rician EM100 | 2.921375 | -1.013450 [-1.078997, -0.950124] | 37.186121 | +0.375366 [+0.191015, +0.559489]
+Learned controller | -3.043946 | +4.951871 [+4.884611, +5.017476] | 33.098310 | +4.463177 [+4.291482, +4.634566]
+Complete proposed receiver | -3.043946 | +4.951871 [+4.884611, +5.017476] | 33.098310 | +4.463177 [+4.291482, +4.634566]
+Sparse + EM | -3.756161 | +5.664086 [+5.592884, +5.734344] | 32.451827 | +5.109660 [+4.927911, +5.292655]
+Use gdap_receiver_nmse_extended_ordinary first to inspect -10 to 20 dB, then gdap_receiver_nmse_extended_full for -10 to 60 dB.
+Shading identifies the added negative-SNR range. NMSE curves average condition-level dB scores over the three path regimes; BER curves average their BER values.
+The known-channel reference appears only in BER plots. Downward triangles at 1e-6 identify zero observed errors; this display level is neither a BER estimate nor a confidence bound.
+The frozen recovery policy below the original SNR grid is evaluated as implemented. This requested range extension is descriptive evidence, not a replacement for the prespecified primary comparison.
+
+FRESH CURRENT-HOST COMPLETE INFERENCE TIME
+Each window contains 5,508 complete single-observation calls: 153 settings, 3 timing anchors per setting and 12 separately executed method/model fits.
+One CPU thread is used. Both windows follow numerical accuracy jobs; no historical runtimes are substituted.
+Neural-family percentiles pool individual fixed-model calls. The three fits are not an ensemble.
+Reported p90 is the larger of two window p90s for that method/region. The maximum is the largest observed call; neither is a hard runtime guarantee.
+Timing uses 100 final classical updates. Additional 200-update accuracy snapshots and the 100/200 diagnostic are excluded.
+
+ALL 153 SETTINGS
+Method | window1 median / p90 (ms) | window2 median / p90 (ms) | slower p90 (ms) | maximum observed (ms)
+Affine GDAP | 122.613542 / 124.997191 | 122.152959 / 124.593284 | 124.997191 | 193.712500
+Affine Fast GDAP | 119.541667 / 123.759366 | 117.715667 / 125.786775 | 125.786775 | 195.786458
+Rician HS-GS, 1 sweep | 119.276583 / 127.025900 | 119.180916 / 126.787734 | 127.025900 | 226.947667
+Rician HS-GS, 4 sweeps | 375.304792 / 386.951075 | 375.437750 / 386.804458 | 386.951075 | 504.013792
+Rician EM100 | 5.063708 / 5.192200 | 5.050959 / 5.197667 | 5.197667 | 6.025333
+Learned controller | 2.672667 / 2.773133 | 2.668916 / 2.772825 | 2.773133 | 3.923584
+Complete proposed receiver | 2.974416 / 4.463359 | 2.944625 / 4.427625 | 4.463359 | 16.195250
+Sparse + EM | 4.669750 / 5.581242 | 4.582042 / 5.537783 | 5.581242 | 16.976042
+
+ORDINARY SNR: 0-20 dB
+Method | window1 median / p90 (ms) | window2 median / p90 (ms) | slower p90 (ms) | maximum observed (ms)
+Affine GDAP | 124.089708 / 126.086075 | 123.721875 / 125.694250 | 126.086075 | 131.021459
+Affine Fast GDAP | 116.100500 / 121.716359 | 116.305750 / 121.467542 | 121.716359 | 187.289292
+Rician HS-GS, 1 sweep | 125.907958 / 128.774425 | 125.737125 / 128.411709 | 128.774425 | 210.715791
+Rician HS-GS, 4 sweeps | 384.910042 / 391.104942 | 384.453250 / 391.067583 | 391.104942 | 504.013792
+Rician EM100 | 5.081792 / 5.294959 | 5.069958 / 5.327175 | 5.327175 | 5.914209
+Learned controller | 2.658125 / 2.783750 | 2.663625 / 2.797391 | 2.797391 | 3.923584
+Complete proposed receiver | 2.829292 / 2.993725 | 2.830916 / 3.001384 | 3.001384 | 3.498208
+Sparse + EM | 4.924583 / 5.675450 | 4.909250 / 5.697275 | 5.697275 | 5.989375
+
+WEAK-REFERENCE TARGET: RSR 5 dB, SNR >30 dB
+Method | window1 median / p90 (ms) | window2 median / p90 (ms) | slower p90 (ms) | maximum observed (ms)
+Affine GDAP | 122.537854 / 123.849875 | 122.156375 / 123.360404 | 123.849875 | 125.840042
+Affine Fast GDAP | 119.467521 / 122.485480 | 117.452375 / 129.940925 | 129.940925 | 195.786458
+Rician HS-GS, 1 sweep | 115.620001 / 124.026067 | 114.602146 / 123.908637 | 124.026067 | 127.840666
+Rician HS-GS, 4 sweeps | 371.730145 / 380.182820 | 370.477229 / 379.447883 | 380.182820 | 386.167583
+Rician EM100 | 5.055333 / 5.108229 | 5.046354 / 5.104658 | 5.108229 | 5.337750
+Learned controller | 2.681104 / 2.758625 | 2.679626 / 2.763916 | 2.763916 | 2.936125
+Complete proposed receiver | 4.157813 / 4.345209 | 4.122209 / 4.309229 | 4.345209 | 5.397250
+Sparse + EM | 4.319687 / 5.083038 | 4.334875 / 5.059504 | 5.083038 | 5.188833
+Full calls include every required operation: rank search, validation, initialization/restart, refit, backtracking, structural processing and receiver recovery, where applicable.
+Model loading, observation generation and BER decoding are excluded. The accuracy-runtime plot uses a logarithmic time axis.
+
+SECONDARY LONGER-SEARCH DIAGNOSTIC: SAME OBSERVATIONS, THREE BUDGETS
+Scope was fixed before inspecting numerical outcomes, after main collection had begun. This is a separately frozen secondary diagnostic, not part of the original main protocol.
+Six cells: RSR 12 dB; SNR 0 and 20 dB; paths 2, 4, random 3-7. First 32 anchors per regime: 96 independent channels and 192 coupled SNR cases.
+All three budgets use those identical 32-anchor subsets. The 128-anchor main means are not substituted for the short-budget comparison.
+Budget notation is candidate-rank updates / final all-pilot refit updates.
+25/100 is the main budget; 25/200 keeps its selected rank and lengthens refitting; 100/200 uses a longer rank search and the same 200-update refit.
+Method | 25/100 NMSE (dB) | 25/200 NMSE (dB) | 100/200 NMSE (dB) | rank changed (%)
+Affine GDAP | -20.343188 | -20.339314 | -20.266131 | 18.2292
+Affine Fast GDAP | -20.194962 | -20.186574 | -20.165115 | 23.4375
+Rician HS-GS, 1 sweep | -20.646273 | -20.646285 | -20.639786 | 2.0833
+Rician HS-GS, 4 sweeps | -20.220668 | -20.220699 | -20.302747 | 8.8542
+
+BUDGET EFFECTS ON THIS SUBSET
+Positive gain means lower NMSE after adding computation. All intervals here are descriptive paired 95% intervals.
+Affine GDAP: longer refit alone (25/100 to 25/200), -0.003875 dB; longer search at fixed 200 refit, -0.073183 dB [-0.201896, +0.050344]; total 25/100 to 100/200 gain, -0.077058 dB [-0.205445, +0.045933].
+  Longer-search interpretation: the interval includes zero; a directional improvement is not established.
+Affine Fast GDAP: longer refit alone (25/100 to 25/200), -0.008387 dB; longer search at fixed 200 refit, -0.021459 dB [-0.175376, +0.134528]; total 25/100 to 100/200 gain, -0.029847 dB [-0.181983, +0.123936].
+  Longer-search interpretation: the interval includes zero; a directional improvement is not established.
+Rician HS-GS, 1 sweep: longer refit alone (25/100 to 25/200), +0.000012 dB; longer search at fixed 200 refit, -0.006499 dB [-0.022572, +0.006183]; total 25/100 to 100/200 gain, -0.006487 dB [-0.022564, +0.006199].
+  Longer-search interpretation: the interval includes zero; a directional improvement is not established.
+Rician HS-GS, 4 sweeps: longer refit alone (25/100 to 25/200), +0.000030 dB; longer search at fixed 200 refit, +0.082048 dB [-0.046212, +0.220402]; total 25/100 to 100/200 gain, +0.082079 dB [-0.046197, +0.220398].
+  Longer-search interpretation: the interval includes zero; a directional improvement is not established.
+Mean changes and rank-change fractions diagnose sensitivity to computation and selection; they do not prove convergence or global optimality.
+No main estimator is retuned and no winning budget is selected. This subset does not establish a full 153-setting ranking for 100/200 variants.
+This diagnostic contains NMSE, not new BER or separately measured 100/200 latency.
+
+HOW TO READ THE EVIDENCE AND LIMIT THE PAPER CLAIM
+Mean condition-level dB NMSE, pooled linear error and BER weight errors differently. 108 of 153 settings are above 20 dB; ordinary-SNR and target-region findings must accompany the overall average.
+The 20,000 paired bootstrap samples resample physical anchors within nine reference/path blocks, with weights shared across SNR, methods and fits. Intervals are conditional on this simulation population and frozen models.
+A positive adjusted interval supports that paired comparison on this grid; it does not establish universal superiority, hardware robustness or generalization to untested pilot/channel distributions.
+HS1 versus GDAP matches one-sweep structure and rank-selection access. It compares complete measurement updates: likelihood, optimizer and preconditioning differ. It is not a loss-only causal ablation.
+A gain over adapted GDAP does not establish invention of Hankel phase retrieval or that learning tau or beta is new generally. The manuscript must still cite GDAP/Fast GDAP as close prior work.
+The narrower empirical contribution is the Rician/affine receiver with learned smooth Hankel filtering and a frozen recovery policy, evaluated under this matched model. Novelty claims require the prior-work comparison; performance claims must follow regional NMSE, BER and complete-runtime evidence.
+A weak 25/100 GDAP result must be considered alongside 25/200 and the six-cell 100/200 diagnostic. Neither longer budget proves convergence; the diagnostic does not replace the complete-grid benchmark.
+Zero observed BER does not imply zero population BER. Equal iterations do not mean equal computation. A percentile runtime is not a hard deadline.
+No main-grid case, method or candidate rank was removed because of poor accuracy. Recorded line-search failures remain in all metrics and are disclosed below.
+These main-grid failure counters include candidate search and the full computed 200-update trajectory, including the secondary accuracy snapshot. They are not isolated counters for the primary 100-update return.
+Affine GDAP: line-search failure events=0; condition-cases with an event=0; computed candidate+refit updates=11750400.
+Affine Fast GDAP: line-search failure events=0; condition-cases with an event=0; computed candidate+refit updates=11750400.
+Rician HS-GS, 1 sweep: line-search failure events=0; condition-cases with an event=0; computed candidate+refit updates=11750400.
+Rician HS-GS, 4 sweeps: line-search failure events=0; condition-cases with an event=0; computed candidate+refit updates=11750400.
+
+FIGURES AND PAPER REPLACEMENTS
+gdap_receiver_nmse: learned/classical/complete-receiver accuracy.
+gdap_classical_nmse: GDAP, Fast GDAP, one/four-sweep Rician HS-GS and unstructured EM.
+gdap_receiver_ber and gdap_receiver_ber_full: identical-detector BER over 0-30 and 0-60 dB.
+gdap_paired_gains: differences from GDAP with paired intervals.
+gdap_iteration_sensitivity: full-grid 100 versus 200 refit updates, retaining 25-step rank selection.
+gdap_accuracy_runtime: current-host complete inference p90 versus accuracy.
+gdap_long_search: six-cell 25/100, 25/200 and 100/200 diagnostic.
+gdap_receiver_nmse_extended_ordinary and gdap_receiver_nmse_extended_full: expanded -10 to 20 dB and full -10 to 60 dB views.
+gdap_receiver_ber_extended_ordinary and gdap_receiver_ber_extended_full: matching negative-SNR-inclusive BER views.
+updated_paper_figures uses the extended curves for replacement NMSE/BER figures and retains explicitly named original-range copies. Accuracy-runtime remains the original timed grid. Paper source/PDF and synced originals are untouched.
+Historical array, rank, URformer and training figures remain separate; their original experiments were not silently changed.
+
+REPRODUCTION FROM THE ISOLATED ARCHIVE CHECKOUT
+Archive commit: 25a4af4112e15e17684d97137e12dc9f77a84518
+The original experiment source and verified checkpoints at that commit are required. The ZIP includes added comparison code/tests, not all historical raw data or trained weights.
+Recorded estimator checks (the audit also verifies the supplied test record against source hashes):
+  python -m pytest -q tests/test_gdap_algorithms.py tests/test_gdap_controls.py
+Main protocol and execution:
+  python -m gdap_comparison.run --stage freeze --snapshots 200
+  python -m gdap_comparison.execute --workers 6
+Secondary diagnostic (freeze before running):
+  python -m gdap_comparison.long_search --stage freeze
+  python -m gdap_comparison.long_search --stage run
+Requested negative-SNR extension (same parent anchors and frozen estimator settings):
+  python -m gdap_comparison.extension --stage freeze
+  python -m gdap_comparison.extension --stage run
+Reports after both runs complete:
+  python -m gdap_comparison.report
+  python -m gdap_comparison.timing_report
+  python -m gdap_comparison.long_search --stage report
+  python -m gdap_comparison.long_search_figures
+  python -m gdap_comparison.extension --stage report
+  python -m gdap_comparison.extended_figures
+  python -m gdap_comparison.audit --require-report
+  python -m gdap_comparison.audit_negative
+  python -m gdap_comparison.finish --export /absolute/output/directory
+The supplied longer-search audit is a recorded independent verification, not the output of a packaged audit command. A fresh reproduction needs its own independent verification record with matching scope/protocol/summary/figure hashes before final packaging.
+Finalize the main audit before the negative-SNR audit; changing the main audit afterward invalidates that recorded binding and requires the negative-SNR audit again.
+The main manager runs two serial timing windows after its accuracy/BER workers finish. Run secondary studies before those windows or after both windows so timing remains isolated.
+Frozen result directories resume only with identical source/checkpoint/protocol hashes. Changed settings require a distinct output directory.
+Evidence includes protocols, source/checkpoint hashes, environment, 26-test record, audit, main/secondary tables, raw timing windows and export checksums.

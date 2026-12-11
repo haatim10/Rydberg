@@ -1,0 +1,209 @@
+{
+  "name": "Frozen learned-core transfer to more users",
+  "users": [
+    3,
+    4,
+    6,
+    8
+  ],
+  "snr_db": [
+    -10.0,
+    -5.0,
+    0.0,
+    5.0,
+    10.0,
+    15.0
+  ],
+  "reference_db": [
+    5.0,
+    12.0,
+    20.0
+  ],
+  "path_regimes": [
+    [
+      "L2",
+      2
+    ],
+    [
+      "L4",
+      4
+    ],
+    [
+      "random3to7",
+      null
+    ]
+  ],
+  "N": 32,
+  "P": 30,
+  "anchors_per_reference_path_group": 128,
+  "physical_anchors_per_K": 1152,
+  "channel_observation_cases_per_K": 6912,
+  "fits": [
+    9101,
+    9102,
+    9103
+  ],
+  "methods": [
+    "learned_9101",
+    "learned_9102",
+    "learned_9103",
+    "sparse_em"
+  ],
+  "seed": 2026110601,
+  "smoke_seed": 2026110602,
+  "bootstrap_seed": 2026110603,
+  "bootstrap_replicates": 2000,
+  "source_hashes": {
+    "output/frozen_user_transfer_20261106/experiment.py": "eecdbfc55db87eb4a59a3425381b5c30fe58b9c82063ab0d8aa8b85f94817026",
+    "tmp/Rydberg_gdap/results/tcom_filter_continuation_20261019/policy.json": "96bda1a6179d6ddc2a903215a4f44cb39c23ff55ee8e778b330af4b6986966cc",
+    "tmp/Rydberg_gdap/sahure/model.py": "c6a3d53d8adae23cc2c0b1309bedd21ebd7760194359256192897bdd19aaface",
+    "tmp/Rydberg_gdap/sahure/math.py": "1f467e79d9e1eac986db54c17773775583c8485f91a3943f88b0a9c702fef2ed",
+    "tmp/Rydberg_gdap/tcom_runtime_repair_20261020/native.py": "7a60c4ba92259b27332382e14240b425e155576dc8a8df48b8470745cb976d77",
+    "tmp/Rydberg_gdap/tcom_runtime_bypass_20261017/sparse_fast.py": "ddc40216f4f23c1d4a2eaae7813b12f87dbd2c9645ef5e2cddaf82480e83ae37",
+    "tmp/Rydberg_gdap/tcom_incumbent_guard_20261019/risk_data.py": "5a8474b3f87abea086c7999e7ca5ef8fbbab0b0fd57b58188db365ac85e07101",
+    "tmp/Rydberg_gdap/sahure_expansion/data.py": "c1c806b53f0318cb0f86b61eba898b37204675e1ed8921bff1a35c6f798366e2",
+    "tmp/Rydberg_gdap/rydberg_sim/monte_carlo.py": "222ea7bf124672a73343ec0b9b8dd0b8fda624329a69eb8b1d92f55a17743b82",
+    "tmp/Rydberg_gdap/rydberg_sim/channel.py": "507a74e76761414ef1e55ea50b721af0210e55cc06b8e9a1ec91a18feace59eb",
+    "tmp/Rydberg_gdap/rydberg_sim/pilots.py": "7f0b94d1bfd817405d0f31757f0dc0f5f35a8bc2d81567c69e2a9e5334b2fe94",
+    "tmp/Rydberg_gdap/rydberg_sim/track_b_drivers.py": "0ceea99d9fe2cb4868332ea3580bbf4941ee3bb337190025fffa0d8bf7945427"
+  },
+  "checkpoint_hashes": {
+    "tmp/Rydberg_gdap/results/tcom_pilot_em_20261018/checkpoints/context30/seed_9101/em_adaptive_best.pt": "e383f56cbb811590068600193f327f978525bb4ba79acea9aba311c079cae87e",
+    "tmp/Rydberg_gdap/results/tcom_pilot_em_20261018/checkpoints/context30/seed_9102/em_adaptive_best.pt": "56fb99e0406e00adb36fc1045257c6d45a9bb18165488beb561d2d63c6f0bc76",
+    "tmp/Rydberg_gdap/results/tcom_pilot_em_20261018/checkpoints/context30/seed_9103/em_adaptive_best.pt": "e72b92e6e9da9fd6954e5ca6a90783c3f1c58296d9d54e9cbb751866afac8c7c"
+  },
+  "experiment_sha256": "eecdbfc55db87eb4a59a3425381b5c30fe58b9c82063ab0d8aa8b85f94817026",
+  "checkpoints": "Original context30 adaptive best checkpoints. No fitting, calibration, optimizer, best-seed selection or adaptation.",
+  "estimator": "Ten-stage learned adaptive core only. Complete-receiver recovery is K=3-specific and unused. At K=3 this core equals the complete receiver over the tested SNR range.",
+  "sparse_settings": {
+    "5/-10": {
+      "dictionary_size": 256,
+      "inner_steps": 2,
+      "iterations": 40,
+      "factor": 0.3
+    },
+    "5/-5": {
+      "dictionary_size": 256,
+      "inner_steps": 2,
+      "iterations": 40,
+      "factor": 0.3
+    },
+    "5/0": {
+      "dictionary_size": 256,
+      "inner_steps": 2,
+      "iterations": 40,
+      "factor": 0.3
+    },
+    "5/5": {
+      "dictionary_size": 256,
+      "inner_steps": 2,
+      "iterations": 40,
+      "factor": 0.3
+    },
+    "5/10": {
+      "dictionary_size": 256,
+      "inner_steps": 2,
+      "iterations": 40,
+      "factor": 0.3
+    },
+    "5/15": {
+      "dictionary_size": 256,
+      "inner_steps": 2,
+      "iterations": 40,
+      "factor": 0.3
+    },
+    "12/-10": {
+      "dictionary_size": 256,
+      "inner_steps": 8,
+      "iterations": 12,
+      "factor": 0.3
+    },
+    "12/-5": {
+      "dictionary_size": 256,
+      "inner_steps": 8,
+      "iterations": 12,
+      "factor": 0.3
+    },
+    "12/0": {
+      "dictionary_size": 256,
+      "inner_steps": 8,
+      "iterations": 12,
+      "factor": 0.3
+    },
+    "12/5": {
+      "dictionary_size": 256,
+      "inner_steps": 8,
+      "iterations": 12,
+      "factor": 0.3
+    },
+    "12/10": {
+      "dictionary_size": 256,
+      "inner_steps": 8,
+      "iterations": 12,
+      "factor": 0.3
+    },
+    "12/15": {
+      "dictionary_size": 128,
+      "inner_steps": 8,
+      "iterations": 12,
+      "factor": 0.3
+    },
+    "20/-10": {
+      "dictionary_size": 256,
+      "inner_steps": 8,
+      "iterations": 12,
+      "factor": 0.3
+    },
+    "20/-5": {
+      "dictionary_size": 256,
+      "inner_steps": 8,
+      "iterations": 12,
+      "factor": 0.3
+    },
+    "20/0": {
+      "dictionary_size": 256,
+      "inner_steps": 8,
+      "iterations": 12,
+      "factor": 0.3
+    },
+    "20/5": {
+      "dictionary_size": 256,
+      "inner_steps": 8,
+      "iterations": 12,
+      "factor": 0.3
+    },
+    "20/10": {
+      "dictionary_size": 256,
+      "inner_steps": 8,
+      "iterations": 12,
+      "factor": 0.3
+    },
+    "20/15": {
+      "dictionary_size": 128,
+      "inner_steps": 8,
+      "iterations": 12,
+      "factor": 0.3
+    }
+  },
+  "sparse_transfer": "Same frozen coefficient penalty multiplier, dictionary size, outer and inner counts for a given nominal SNR/reference for every K. Negative SNR clamps to original zero-SNR policy. Use known K and supplied variance for nominal SNR instead of the old K=3-specific router. Lambda retains factor*sqrt(v*P*log(D)).",
+  "matching": "Both estimators get identical Z,S,B,v and same spectral initializer; neither sees true G, angles, path counts or realized channel norms. Three fits scored separately, never ensembled.",
+  "simulation": "Original screened continuous-angle ULA simulator, equal expected per-user power, Gaussian pilots, deterministic repeated reference, circular Gaussian field noise. No realized channel-power normalization.",
+  "normalization": "Nominal total SNR=K/v. Reference is fixed relative to expected one-user received power. Thus v=K*10^(-SNR/10), |B|^2=10^(RSR/10). Increasing K reduces P/(2K) and reference-to-total-signal ratio; this is fixed-pilot system transfer, not isolated neural extrapolation.",
+  "pairing": "Same physical anchors and standardized noise across SNR within each K/reference/path block; independent RNG domains across K/reference, disjoint path-regime trial offsets.",
+  "primary_metric": "Per setting10log10(sum channel error energy / sum true channel energy). Mean dB across3 fits, then9 reference/path settings, matching existing presentation aggregation.",
+  "secondary_metrics": [
+    "pooled linear NMSE converted to dB",
+    "individual fit scores",
+    "fraction per-channel normalized error >1",
+    "gain versus Sparse EM by reference/path"
+  ],
+  "uncertainty": "Pointwise descriptive paired95% bootstrap intervals; resample128 physical anchors independently within9 blocks and share draws acrossSNR/method/fit. No multiplicity correction or general-population guarantee.",
+  "failure_policy": "No dropped cases. Abort and preserve failure details on nonfinite predictions. No selecting a favorable seed or changing budgets after inspecting scores.",
+  "timing": "Separate single-thread complete-core calls after all accuracy jobs finish; two randomized passes, first3/next3 saved anchors per block at0 and15dB, all methods; no training/loading/BER.",
+  "limitations": [
+    "Only the original channel family and three reference strengths.",
+    "No retrained same-K model, so degradation cannot be attributed solely to lack of retraining.",
+    "No BER claim; this evaluates channel estimation.",
+    "Different method-specific computation budgets; no equal-time frontier."
+  ]
+}

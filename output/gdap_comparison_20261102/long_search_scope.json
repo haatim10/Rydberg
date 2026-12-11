@@ -1,0 +1,126 @@
+{
+  "diagnostic": "Prespecified longer rank-search and refit budget sensitivity",
+  "comparison_protocol_sha256": "4b615a15a8c9d3ecc2b059061e75ac06b066bbdd9246406bb841f646a201ef88",
+  "scope_note": "The inherited protocol lists the parent153-cell population; ONLY these six cells belong to this diagnostic.",
+  "cells": [
+    {
+      "regime": "L2",
+      "path_count": 2,
+      "reference_db": 12.0,
+      "snr_db": 0.0
+    },
+    {
+      "regime": "L2",
+      "path_count": 2,
+      "reference_db": 12.0,
+      "snr_db": 20.0
+    },
+    {
+      "regime": "L4",
+      "path_count": 4,
+      "reference_db": 12.0,
+      "snr_db": 0.0
+    },
+    {
+      "regime": "L4",
+      "path_count": 4,
+      "reference_db": 12.0,
+      "snr_db": 20.0
+    },
+    {
+      "regime": "random3to7",
+      "path_count": null,
+      "reference_db": 12.0,
+      "snr_db": 0.0
+    },
+    {
+      "regime": "random3to7",
+      "path_count": null,
+      "reference_db": 12.0,
+      "snr_db": 20.0
+    }
+  ],
+  "methods": [
+    "gdap",
+    "fast_gdap",
+    "hs1",
+    "hs4"
+  ],
+  "anchors_per_reference_regime": 32,
+  "independent_physical_anchors": 96,
+  "condition_cases": 192,
+  "anchor_indices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "test_seed": 2026102104,
+  "rank_candidates": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "heldout_selection": "Rician NLL, first21 fit/last9 validation",
+  "new_budget": {
+    "candidate_updates": 100,
+    "final_updates": 200
+  },
+  "paired_comparison_budgets": [
+    {
+      "candidate_updates": 25,
+      "final_updates": 100
+    },
+    {
+      "candidate_updates": 25,
+      "final_updates": 200
+    }
+  ],
+  "comparator_source": "Main comparison raw estimates/errors restricted to the identical first32 observations; never compare against128-anchor means.",
+  "bootstrap_seed": 2026110212,
+  "bootstrap_draws": 20000,
+  "analysis": "Paired resampling of32 anchors within each of3path-regime blocks; weights shared across twoSNRs, methods and budgets. All intervals descriptive.",
+  "decision": "No winner selection or main-method retuning. Report all four methods and all six cells.",
+  "frozen_unix": 1793640393.656126
+}

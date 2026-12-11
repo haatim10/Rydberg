@@ -1,0 +1,28 @@
+Final 30-pilot learned receiver and archived OptShrink baselines
+
+N=32, K=3, P=30. All three frozen context30 checkpoints (9101, 9102, 9103); no training or retuning.
+All 4,096 worlds regenerated and checked against archived observations and truth. The primary comparison uses 4,032 worlds (126 conditions x 32). The 64 stress worlds are reported separately.
+Each cell pools squared error and channel energy before converting to dB. Equal-weight mean over the 126 cell scores, then over separately scored learned fits. No ensemble.
+Failure is strictly per-channel squared error / channel energy > 1, on the linear scale; fit-specific rates averaged.
+Mean complete-call times on one CPU thread, double precision, batch size one. 126 separate timing worlds, 3 interleaved repetitions per method/fit after warmup. Settings and initialisation/refit included; loading and training excluded.
+
+Method | Mean condition NMSE (dB) | Mean time (ms) | P(NMSE > 1), %
+Final learned receiver | -13.8685 | 3.9833 | 5.911
+Tuned OptShrink | -13.1959 | 13.2075 | 4.067
+Rank-searched OptShrink, final filter | -13.7234 | 11.5768 | 4.737
+Rank-searched OptShrink, in-loop filter | -14.1541 | 101.8712 | 6.870
+EM-GS, 100 updates | -9.9582 | 10.6783 | 23.264
+
+Positive gain means lower error for the learned receiver. Family-wise 95% paired bootstrap intervals across the four contrasts, conditional on fitted models and test settings.
+opt_selected: gain 0.6725 dB [0.6104, 0.7743], learned time / comparator time 0.3016
+rank_final: gain 0.1451 dB [-0.0142, 0.2726], learned time / comparator time 0.3441
+rank_loop: gain -0.2856 dB [-0.3536, -0.1863], learned time / comparator time 0.0391
+em100: gain 3.9103 dB [3.7783, 4.0367], learned time / comparator time 0.3730
+
+Stress cases (NMSE in dB, excluded from primary averages)
+weak_reference: learned -7.210, opt_selected -11.498, rank_final -8.546, rank_loop -10.101, em100 -6.261
+nearly_noiseless: learned -6.769, opt_selected -67.618, rank_final -69.946, rank_loop -70.121, em100 -66.212
+
+Largest absolute per-cell discrepancy vs archived classical NMSE: 0 dB. All archived classical threshold rates reproduced.
+The final, frozen fits are evaluated on a previously inspected test bank. Runtimes are specific to this replay; use the mean-to-mean comparison here and do not combine it with the separate Sparse+EM p90 study.
+Details: protocol.json (inputs and scope), summary.json (metrics and audit), cells/ and timing/ (per-world errors and call timings), evaluate.py and summarize.py (reproduction).

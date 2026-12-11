@@ -1,0 +1,36 @@
+{
+  "code_commit": "25a4af4112e15e17684d97137e12dc9f77a84518",
+  "scope": "Ten-stage final adaptive core only; no bypass, postfilter, ensemble, training or retuning.",
+  "checkpoint_files": {
+    "results/tcom_pilot_em_20261018/checkpoints/context30/seed_9101/em_adaptive_best.pt": "e383f56cbb811590068600193f327f978525bb4ba79acea9aba311c079cae87e",
+    "results/tcom_pilot_em_20261018/checkpoints/context30/seed_9102/em_adaptive_best.pt": "56fb99e0406e00adb36fc1045257c6d45a9bb18165488beb561d2d63c6f0bc76",
+    "results/tcom_pilot_em_20261018/checkpoints/context30/seed_9103/em_adaptive_best.pt": "e72b92e6e9da9fd6954e5ca6a90783c3f1c58296d9d54e9cbb751866afac8c7c"
+  },
+  "archive_manifests": {
+    "results/optshrink_rank_check/manifest.json": "4b70a13c1d452a5f4a0186c6d7dbf213fb553e53ffc498d20ea6c47f0255aeb2",
+    "results/optshrink_rank_check/frozen_selection.json": "ef51f3f985d0f44b7d85ce09a7530d58db86d660a87673e5748ad986e8d85083",
+    "results/optshrink_rank_check/summary.json": "39118b061a83f5ba2fa90778d6c8ea825b374f5383ae513a7dd65c9d4183a417",
+    "results/fair_optshrink/frozen_selection.json": "6b27549161697b226927244ea1e203a212e7a86bf4ac4489018f314f7f31b9a1"
+  },
+  "primary": "First 126 conditions x 2 banks x 16 channels (4032 individual channels). Two further conditions x 32 reported separately.",
+  "aggregation": "Within condition pool squared errors and channel energy across 32 channels, convert ratio to dB, then average equally over conditions and over fit scores. Failures use per-channel linear NMSE > 1.",
+  "accuracy": "Regenerate observations and truth using original generator, validate both file hashes in every cell, replay archived reference implementation for all four classical methods.",
+  "time": "Separate serial session: complete batch-one CPU calls including initialisation, model forward or rank search and refit when applicable. One warmup per method/condition and three randomly interleaved timed calls per condition and fit. Same seeded archived timing worlds, primary conditions only. No I/O or model loading in timer.",
+  "runtime": {
+    "torch": "2.13.0",
+    "numpy": "2.4.6",
+    "python": "3.12.5",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "threads": 1
+  },
+  "methods": [
+    "learned_9101",
+    "learned_9102",
+    "learned_9103",
+    "opt_selected",
+    "rank_final",
+    "rank_loop",
+    "em100"
+  ]
+}

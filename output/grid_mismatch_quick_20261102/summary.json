@@ -1,0 +1,341 @@
+{
+  "status": "complete",
+  "setup": {
+    "seed": 2026110211,
+    "frame_check_seed": 2026110212,
+    "bootstrap_seed": 2026110213,
+    "N": 32,
+    "K": 3,
+    "P": 30,
+    "rsr_db": 12.0,
+    "paths_per_user": 4,
+    "independent_anchors": 128,
+    "snrs_db": [
+      0.0,
+      15.0
+    ],
+    "truth_dictionary_size": 128,
+    "minimum_circular_support_separation_bins": 8,
+    "offset_bins": [
+      0.0,
+      0.25,
+      0.5
+    ],
+    "offset_definition": "delta_frequency=2*pi*offset_bins/active_solver_dictionary_size",
+    "pairing": "Same channels,pilots,reference and standardized complex Gaussian noise across SNR; observations fixed across dictionary offsets.",
+    "channel_power": "Independent gains CN(0,1/4); no realized-power normalization.",
+    "configs": {
+      "0": {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      },
+      "15": {
+        "dictionary_size": 128,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    },
+    "hs1": {
+      "selection": "rician",
+      "ranks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "selection_steps": 25,
+      "final_steps": 100
+    },
+    "receiver": "Frozen complete receiver,three independently scored fits9101/9102/9103; no retraining.",
+    "metric": "Per condition10log10(sum squared Frobenius channel errors/sum channel energies); receiver averages three fit-level dB metrics,not predictions.",
+    "source_sha256": "c1dd9b57ed383de31cc2a7a9a3c3799963ae747c9cfa656732bb655d7745b7b1",
+    "sparse_source_sha256": "ddc40216f4f23c1d4a2eaae7813b12f87dbd2c9645ef5e2cddaf82480e83ae37",
+    "sparse_policy_sha256": "96bda1a6179d6ddc2a903215a4f44cb39c23ff55ee8e778b330af4b6986966cc",
+    "receiver_policy_sha256": "dadf7c6d9924090731017e7411144535a67334b740bfc01b8d623209a9ce5791",
+    "controls_source_sha256": "4d1cf2e17aed1813520ab6ba88f1095039f67a6c8f4bc82310ea43071a922700"
+  },
+  "configs": {
+    "0": {
+      "dictionary_size": 256,
+      "inner_steps": 8,
+      "iterations": 12,
+      "factor": 0.3
+    },
+    "15": {
+      "dictionary_size": 128,
+      "inner_steps": 8,
+      "iterations": 12,
+      "factor": 0.3
+    }
+  },
+  "rows": [
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.0,
+      "method": "compact_sparse",
+      "nmse_db": -10.306767946000315
+    },
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.0,
+      "method": "hs1",
+      "nmse_db": -8.84123411344767
+    },
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.0,
+      "method": "receiver_mean",
+      "nmse_db": -9.580775588445393
+    },
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.25,
+      "method": "compact_sparse",
+      "nmse_db": -10.305830269362644
+    },
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.25,
+      "method": "hs1",
+      "nmse_db": -8.84123411344767
+    },
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.25,
+      "method": "receiver_mean",
+      "nmse_db": -9.580775588445393
+    },
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.5,
+      "method": "compact_sparse",
+      "nmse_db": -10.305156258392502
+    },
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.5,
+      "method": "hs1",
+      "nmse_db": -8.84123411344767
+    },
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.5,
+      "method": "receiver_mean",
+      "nmse_db": -9.580775588445393
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.0,
+      "method": "compact_sparse",
+      "nmse_db": -22.542261989862823
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.0,
+      "method": "hs1",
+      "nmse_db": -26.004903504385794
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.0,
+      "method": "receiver_mean",
+      "nmse_db": -25.104892162276855
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.25,
+      "method": "compact_sparse",
+      "nmse_db": -22.45175544256834
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.25,
+      "method": "hs1",
+      "nmse_db": -26.004903504385794
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.25,
+      "method": "receiver_mean",
+      "nmse_db": -25.104892162276855
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.5,
+      "method": "compact_sparse",
+      "nmse_db": -22.36682687273705
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.5,
+      "method": "hs1",
+      "nmse_db": -26.004903504385794
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.5,
+      "method": "receiver_mean",
+      "nmse_db": -25.104892162276855
+    }
+  ],
+  "paired_sparse_deltas": [
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.0,
+      "nmse_change_from_aligned_db": 0.0,
+      "paired_ci95_db": [
+        0.0,
+        0.0
+      ],
+      "bootstrap_replicates": 2000,
+      "interpretation": "Positive means worse than aligned dictionary; descriptive paired channel bootstrap."
+    },
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.25,
+      "nmse_change_from_aligned_db": 0.0009376766376707479,
+      "paired_ci95_db": [
+        -0.0017429456759397778,
+        0.003864843069466768
+      ],
+      "bootstrap_replicates": 2000,
+      "interpretation": "Positive means worse than aligned dictionary; descriptive paired channel bootstrap."
+    },
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.5,
+      "nmse_change_from_aligned_db": 0.0016116876078129394,
+      "paired_ci95_db": [
+        -0.00185031566533298,
+        0.005160243481919034
+      ],
+      "bootstrap_replicates": 2000,
+      "interpretation": "Positive means worse than aligned dictionary; descriptive paired channel bootstrap."
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.0,
+      "nmse_change_from_aligned_db": 0.0,
+      "paired_ci95_db": [
+        0.0,
+        0.0
+      ],
+      "bootstrap_replicates": 2000,
+      "interpretation": "Positive means worse than aligned dictionary; descriptive paired channel bootstrap."
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.25,
+      "nmse_change_from_aligned_db": 0.09050654729448127,
+      "paired_ci95_db": [
+        0.06958878450404651,
+        0.11080187165881954
+      ],
+      "bootstrap_replicates": 2000,
+      "interpretation": "Positive means worse than aligned dictionary; descriptive paired channel bootstrap."
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.5,
+      "nmse_change_from_aligned_db": 0.17543511712577242,
+      "paired_ci95_db": [
+        0.1426123423116689,
+        0.20730782160009376
+      ],
+      "bootstrap_replicates": 2000,
+      "interpretation": "Positive means worse than aligned dictionary; descriptive paired channel bootstrap."
+    }
+  ],
+  "checks": [
+    {
+      "dictionary": 128,
+      "offset_bins": 0.0,
+      "adjoint_relative_error": 4.4025291560454294e-16,
+      "tight_frame_max_error": 3.5596458096434965e-15
+    },
+    {
+      "dictionary": 128,
+      "offset_bins": 0.25,
+      "adjoint_relative_error": 5.579108692196223e-16,
+      "tight_frame_max_error": 3.6489874298927905e-15
+    },
+    {
+      "dictionary": 128,
+      "offset_bins": 0.5,
+      "adjoint_relative_error": 7.661767888261862e-16,
+      "tight_frame_max_error": 3.834691684006085e-15
+    },
+    {
+      "dictionary": 256,
+      "offset_bins": 0.0,
+      "adjoint_relative_error": 1.094143943551942e-15,
+      "tight_frame_max_error": 7.944109290391274e-15
+    },
+    {
+      "dictionary": 256,
+      "offset_bins": 0.25,
+      "adjoint_relative_error": 3.466050381933767e-15,
+      "tight_frame_max_error": 7.944109290391274e-15
+    },
+    {
+      "dictionary": 256,
+      "offset_bins": 0.5,
+      "adjoint_relative_error": 1.4875304827122159e-15,
+      "tight_frame_max_error": 7.160723346098895e-15
+    },
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.0,
+      "fixed_initializer_max_error": 5.928593550334434e-17,
+      "offset_zero_canonical_max_error": 0.0
+    },
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.25,
+      "fixed_initializer_max_error": 9.309503074677274e-17,
+      "offset_zero_canonical_max_error": null
+    },
+    {
+      "snr_db": 0.0,
+      "offset_bins": 0.5,
+      "fixed_initializer_max_error": 8.441528768080323e-17,
+      "offset_zero_canonical_max_error": null
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.0,
+      "fixed_initializer_max_error": 8.777083671441753e-17,
+      "offset_zero_canonical_max_error": 0.0
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.25,
+      "fixed_initializer_max_error": 8.441528768080323e-17,
+      "offset_zero_canonical_max_error": null
+    },
+    {
+      "snr_db": 15.0,
+      "offset_bins": 0.5,
+      "fixed_initializer_max_error": 8.441528768080323e-17,
+      "offset_zero_canonical_max_error": null
+    }
+  ],
+  "elapsed_seconds": 29.153596878051758,
+  "results_sha256": "83f20ec510b243c0dabbaa2cc16a43b1c4357c8871f7a378035dd3c644432e88",
+  "interpretation": "Small synthetic dictionary-alignment diagnostic. Not a representative-channel benchmark or a proof of universal grid-free superiority. No BER/timing measured."
+}

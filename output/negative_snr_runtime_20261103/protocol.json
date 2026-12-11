@@ -1,0 +1,59 @@
+{
+  "snrs": [
+    -10,
+    -5
+  ],
+  "methods": [
+    "receiver_9101",
+    "receiver_9102",
+    "receiver_9103",
+    "compact_sparse",
+    "em100"
+  ],
+  "windows": 2,
+  "samples_per_setting_per_window": 10,
+  "sampling": "Window1 indices0:10; window2 indices10:20 of saved negative-SNR observations.",
+  "batch_size": 1,
+  "cpu_threads": 1,
+  "dtype": "float64/complex128",
+  "N": 32,
+  "K": 3,
+  "P": 30,
+  "method_order": "Randomized observations and methods within each window; fixed seeds2026110301/02.",
+  "includes": "Complete inference including initialization, filtering, solves, routing and triggered recovery.",
+  "excludes": [
+    "offline training",
+    "model loading",
+    "observation loading",
+    "BER decoding",
+    "output validation"
+  ],
+  "models": "Three frozen fits timed separately; pooled learned percentiles do not represent an ensemble.",
+  "python": "3.12.5 (v3.12.5:ff3bc82f7c9, Aug  7 2024, 05:32:06) [Clang 13.0.0 (clang-1300.0.29.30)]",
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "numpy": "2.4.6",
+  "torch": "2.13.0",
+  "negative_protocol_sha256": "10241f1b3c17d2ec738e049fffe153ae2a5b0984602925645ccd8ed95587da3d",
+  "script_sha256": "a3ae5e725c1578f01f84a4828aa503b7053875f26d79b8d5eb688c51e83f8672",
+  "observation_hashes": {
+    "L2_rsr12_snr-10.npz": "59cfce8281118d87afe8116b29aaaaa70bef7340825dbb36cb2495f2d39e64ca",
+    "L2_rsr12_snr-5.npz": "d14f715e1222ec11068f1f7c1f2eef28d93f6ddfea974402e55c97c60e80669e",
+    "L2_rsr20_snr-10.npz": "9712a35eb5877aa95704aa6311ec1d3ef29e179f69be7dfda96b2398992ba98c",
+    "L2_rsr20_snr-5.npz": "462c70430eb17cac242989b1b5252233450093953bbc0a7d66d0a36ce8cdc18d",
+    "L2_rsr5_snr-10.npz": "44c88d0bbe6a25379d0d0eaf729ec713d12f1310b54b805fd5579fa97239e7e6",
+    "L2_rsr5_snr-5.npz": "603b20293a3c153d985a6542aa119e7f44e94415d32198fd2487ea98a50297ec",
+    "L4_rsr12_snr-10.npz": "a5763e7708d46af74c5b5d873544c98a20acf4b511d81d4fafcbe4afc287afb6",
+    "L4_rsr12_snr-5.npz": "e576a7549fefdca9c9dc8572dffa3c15b32f3c6cc2c99c57e54d9e870d64a8fd",
+    "L4_rsr20_snr-10.npz": "1f5f0ee7700c8c5d803fc6a18945d3cf11fad3a52ded507897ac93cb53142ef2",
+    "L4_rsr20_snr-5.npz": "65e4b9e9482b3f842baae7e67f9e1df7d6cf53991feda24814c30d0275802a80",
+    "L4_rsr5_snr-10.npz": "bc9a7bce1ed2f856aca5239ed73cf732a304c27ec91681e0ee5b4494a53fdfc7",
+    "L4_rsr5_snr-5.npz": "30ae496964d3bb2abb7a091a756f900ede97c6647f1397aeeb7edb6ddc18c452",
+    "random3to7_rsr12_snr-10.npz": "8fd853d647809bd2816a9ae405fc9a4895e671831394c7b8dfdfc2f69d98511f",
+    "random3to7_rsr12_snr-5.npz": "1693253c0fece8461cfb3bf98848d120c38d89086ecda409d880d8944b25c139",
+    "random3to7_rsr20_snr-10.npz": "c74695c166e48ea68d94ac7184b91c0a315cf696bcdddd55a9ea2d0b4d0b4403",
+    "random3to7_rsr20_snr-5.npz": "858928ec72ede4da091faf7b7b66b03715f9e3f58a4b758fbe5aeca6feff683f",
+    "random3to7_rsr5_snr-10.npz": "782e37ed4124da69636572c790dc4551a2684b5fd83fa3144d11dad6c3d9df82",
+    "random3to7_rsr5_snr-5.npz": "c90fa787be40aaecd96117d21b89f342c15aee899221a59aab85a38ad8faf772"
+  },
+  "note": "Quick descriptive timing check; no new accuracy test, retuning or changes to archived experiments."
+}

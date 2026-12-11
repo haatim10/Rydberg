@@ -1,0 +1,9 @@
+PAIRED DICTIONARY-ALIGNMENT DIAGNOSTIC
+
+128 independent channels, each with four paths per user, lie on a 128-column spatial-frequency grid. N=32, K=3, P=30, reference strength=12 dB, and SNR=0/15 dB. Canonical pilots, reference and standardized noise are shared; every estimator sees the same observations. Only the sparse dictionary origin changes by zero, one-quarter or one-half of its own dictionary-bin width. No original scientific code or checkpoint was changed.
+
+Sparse penalty and outer/inner budgets remain frozen at each SNR. Its initial channel remains identical after shifted-frame coefficient initialization. HS1 uses its own 21/9 fitting/validation split for Rician rank selection (25 steps), followed by a 100-step refit on all pilots. Three frozen receiver fits are separately scored. The displayed receiver averages their dB metrics, not their channel estimates.
+
+NMSE is 10*log10(sum channel-error energy / sum true-channel energy). Paired 2,000-draw bootstrap intervals compare each sparse dictionary offset with the aligned case. This synthetic diagnostic uses an on-grid channel population rather than the original continuous random-angle population; its conclusions are conditional on this setup. No BER or inference runtime was measured. setup.json declares seeds and configurations; results.npz retains observations, predictions and per-anchor errors.
+
+At 15 dB, a half-bin shift worsens sparse NMSE by 0.1754 dB, with a descriptive paired 95% interval [0.1426, 0.2073] dB. Even with perfect dictionary alignment, the complete learned receiver and HS1 improve over sparse by 2.5626 and 3.4626 dB respectively. At 0 dB, the half-bin change is 0.0016 dB, with interval [-0.0019, 0.0052] dB; sparse remains better than both comparators. Grid alignment affects this sparse implementation, but does not account for most of the 15-dB performance gap.
