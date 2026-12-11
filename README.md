@@ -1,8 +1,10 @@
-# Rydberg array channel estimation
+# IEEE letter, convergence and complexity
 
-> **Branch `paper/tcom-merged`** (formerly `paper/merged-tcom-20261030`, base commit `e04353b02846`).  
-> Topic checkpoint 5 of 5. Adds the merged 10-page TCOM draft (21 October 2026), supplement and Overleaf ZIP in `output/pdf/`. Guide: [paper/README.md](paper/README.md).  
-> All branches: [branch index on `main`](https://github.com/haatim10/Rydberg#branches).
+Read the [letter analysis, proofs and draft](paper/letter_analysis/README.md) and the [presentation and earlier papers](paper/research_materials_20261211/README.md). This branch builds on the October merged manuscript.
+
+[Repository branch index](https://github.com/haatim10/Rydberg#branches)
+
+## October archive background
 
 Research code, experiment records, trained weights and manuscripts for estimating
 a wireless channel from magnitude measurements and a known reference signal.

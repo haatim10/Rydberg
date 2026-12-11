@@ -7,3 +7,5 @@
 - [Letter analysis, proofs and November draft sections](../letter_analysis/README.md).
 
 The [merged TCOM manuscript](https://github.com/haatim10/Rydberg/tree/paper/tcom-merged) and [matched URformer experiments](https://github.com/haatim10/Rydberg/tree/research/03-urformer-comparison) remain available on their study branches.
+
+The [October bundle inventory](october_comparisons/local_only_bundle_members.csv) identifies the per-trial arrays inside the local evidence ZIPs. The [Paper 1 verification arrays](https://github.com/haatim10/Rydberg/tree/archive/complete/codex_verification/results) are already archived.
