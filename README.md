@@ -11,9 +11,15 @@ Track-A simulation code (`rydberg_sim/`, `tests/`, `results/track_a/`).
 
 ## Current paper
 
-The current manuscript is the **21 October 2026, 10-page merged TCOM draft**,
-*Channel Estimation for Rydberg Arrays With Learned Filtering and Recovery Checks*.
-It is a draft, not a submission or acceptance record.
+The current writing target is a **five-page IEEE letter**. The November working materials include the relaxed EM descent proof, a bound for the filtered stages, and the operation count for inference.
+
+- [Letter draft and supporting proofs](https://github.com/haatim10/Rydberg/tree/paper/convergence-complexity/paper/letter_analysis)
+- [Research presentation and speaker notes](https://github.com/haatim10/Rydberg/tree/paper/convergence-complexity/paper/research_materials_20261211/presentation)
+- [Benchmark reports, protocols and figures](https://github.com/haatim10/Rydberg/tree/study/affine-gdap-comparison/docs/followups_20261211)
+
+### Earlier merged TCOM draft
+
+The **21 October 2026, 10-page draft** is *Channel Estimation for Rydberg Arrays With Learned Filtering and Recovery Checks*.
 
 - [Main PDF](https://github.com/haatim10/Rydberg/blob/archive/complete/output/pdf/rydberg_merged_tcom_10page.pdf)
 - [Supplement PDF](https://github.com/haatim10/Rydberg/blob/archive/complete/output/pdf/rydberg_merged_tcom_10page_supplement.pdf)
@@ -66,6 +72,8 @@ results and hashes.
 | [`claude/gracious-dirac-q2eez2`](https://github.com/haatim10/Rydberg/tree/claude/gracious-dirac-q2eez2) | Uncertainty-scaled Hankel filter ([report](https://github.com/haatim10/Rydberg/blob/claude/gracious-dirac-q2eez2/experiments/uncertainty_filter/REPORT.md)) | Negative: failed its calibration gate; not adopted |
 | [`audit/uncertainty-filter-correction`](https://github.com/haatim10/Rydberg/tree/audit/uncertainty-filter-correction) | Correction to that calibration audit ([note](https://github.com/haatim10/Rydberg/blob/audit/uncertainty-filter-correction/experiments/uncertainty_filter/CORRECTION.md)) | Gate still fails; conclusion unchanged |
 | [`study/final-filter-single-constant`](https://github.com/haatim10/Rydberg/tree/study/final-filter-single-constant) | Can one constant replace the final-filter table? ([report](https://github.com/haatim10/Rydberg/blob/study/final-filter-single-constant/experiments/final_filter_single_c/REPORT.md)) | c = 4 above 30 dB plus a 31.25 dB routing fix (C4) passes every accuracy and BER limit, confirmed on new data; Apple M2 timing still pending |
+| [`study/affine-gdap-comparison`](https://github.com/haatim10/Rydberg/tree/study/affine-gdap-comparison) | GDAP, OptShrink, user-count transfer, timing and reviewer checks | [Results and file inventory](https://github.com/haatim10/Rydberg/tree/study/affine-gdap-comparison/docs/followups_20261211) |
+| [`paper/convergence-complexity`](https://github.com/haatim10/Rydberg/tree/paper/convergence-complexity) | Letter analysis, drafts and supporting material | [Proofs, draft and presentation guide](https://github.com/haatim10/Rydberg/tree/paper/convergence-complexity/paper/letter_analysis) |
 
 ### History snapshots
 
