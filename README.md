@@ -1,8 +1,10 @@
-# Rydberg array channel estimation
+# Receiver experiments and benchmark comparisons
 
-> **Branch `archive/complete`** (formerly `codex`, base commit `832b9558adbf`).  
-> The complete research archive (organized 30 October 2026): every study, the complete receiver, URformer comparison and audits, the merged TCOM paper, selected weights and the archive inventory. **Start here.**  
-> All branches: [branch index on `main`](https://github.com/haatim10/Rydberg#branches).
+See the [study guide](docs/followups_20261211/README.md) for GDAP, OptShrink, user-count transfer, timing, reviewer checks and the raw-file inventory. This branch builds on the October research archive.
+
+[Repository branch index](https://github.com/haatim10/Rydberg#branches)
+
+## October archive background
 
 Research code, experiment records, trained weights and manuscripts for estimating
 a wireless channel from magnitude measurements and a known reference signal.
