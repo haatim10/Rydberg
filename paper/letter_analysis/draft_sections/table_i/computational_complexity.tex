@@ -1,0 +1,12 @@
+\subsection{Computational Complexity}
+
+For each stage, the EM update costs $O(NKP)$ and the Hankel
+filter costs $O(KN^3)$. Including spectral initialization and one
+pilot-matrix factorization, the cost of $T$ stages is
+\begin{multline}
+    O\bigl(
+    NP(K+1)^2+N(K+1)^3+PK^2+K^3\\
+    {}+T(NKP+KN^3)
+    \bigr).
+    \label{eq:receiver_complexity}
+\end{multline}

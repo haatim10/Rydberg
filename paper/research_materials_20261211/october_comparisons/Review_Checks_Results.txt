@@ -1,0 +1,30 @@
+REVIEW CHECKS - 22 OCTOBER 2026
+
+All three requested checks are complete. The existing receiver and weights were kept fixed. A matched-budget URformer adaptation was also trained and tested.
+
+1. URformer comparison
+Three separate training runs; 20 epochs each; same 16,384 training examples, 2,048 validation examples and 30 input pilots as our model. URformer uses true-channel training labels. Each saved model was chosen using validation data before testing.
+
+Method                    Mean-setting NMSE (dB)      BER (%)      New p90 time (ms)
+Our receiver                             -38.620     0.522496                  4.447
+URformer adaptation                      -13.433     0.846585                  5.811
+Sparse/EM                                -31.895     0.489159                  5.645
+
+Lower values are better. NMSE gives each of the 153 settings equal weight. Times are new measurements: the worse full-grid p90 from two isolated runs. Both our receiver and URformer pass the full-grid and weak-target p90 requirements in both runs. This is a percentile target, not a deadline for every call. Sparse/EM still has the best overall BER and pooled NMSE.
+
+URformer is a fixed, matched-budget adaptation to our channel model. It is not a reproduction of the published 50-epoch, different-channel experiment. It was not tuned on the final test. Implementation, batch-size, precision and exact-EM checks passed. These results do not establish the best possible URformer performance.
+
+2. What the final filter and recovery step add
+The recovery step improves mean-setting NMSE by 0.507 dB. The final filter improves it by 1.560 dB. Removing both loses 2.067 dB. All four versions have the same observed BER on this test. This supports their channel-accuracy role, without claiming a measured BER gain.
+
+3. Acceptance cutoff
+All 2,472 actual recovery decisions stay the same when the acceptance cutoff is raised from 1e-12 to 0.01. The smallest loss improvement is 0.02178. Computing the losses in float32 also changes no decisions. This checks the saved decisions and loss arithmetic, not complete float32 inference.
+
+4. Calibration errors
+This separate screen uses 18 settings and 192 independent channels. It is smaller than the full 153-setting test.
+- Noise errors of -2, -1 and +1 dB have small average effects. A +2 dB noise error loses 1.282 dB on the average score. The worst individual setting loses 9.968 dB at reference 20 dB and SNR 32.5 dB; its observed BER remains zero.
+- Reference-amplitude errors of -1 and +1 dB cause serious losses for both our receiver and the classical controls. Our BER rises from 0.03436% with correct calibration to about 6.18% and 8.08% on this small screen.
+- Constant reference-phase errors of +/-5 and +/-10 degrees rotate the estimated channel. BER stays exactly the same in these tests. Removing that known experimental rotation for scoring restores the original channel-error results. This does not cover time-varying or independent per-antenna phase errors.
+
+Practical conclusion
+The checks support retaining the current filter and recovery step. No extra correction rule was added. The paper should report the calibration limits and describe URformer as a matched-budget adaptation. The full numerical report, uncertainty intervals, protocols, trained checkpoints and verification records remain in results/tcom_review_checks_20261022. The manuscript has not yet been updated with these new results.

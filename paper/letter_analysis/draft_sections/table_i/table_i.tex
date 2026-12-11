@@ -1,0 +1,47 @@
+\begin{table}[!t]
+\caption{Channel estimation accuracy and runtime per estimate}
+\label{tab:receiver_checks}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
+\hline
+\multicolumn{3}{@{}l}{\textbf{Adaptive filtering} ($K=3$, 30 test pilots)}\\
+\multicolumn{3}{@{}l}{Training used 21 input pilots and 9 held-out pilots.}\\
+Compared with & NMSE reduction & Adjusted 95\% CI\\
+               & (dB)           & (dB)\\
+Fixed schedule & $1.835$ & $[1.81,\,1.87]$\\
+NA-ALISTA-style controller~\cite{behrens2021naalista}
+               & $1.967$ & $[1.93,\,2.01]$\\
+\hline
+\end{tabular*}\par
+\smallskip
+
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
+\multicolumn{3}{@{}l}{\textbf{OptShrink comparison} ($K=3$, 30 test pilots)}\\
+\multicolumn{3}{@{}l}{Learned receiver trained with 30 input pilots and 9 held out.}\\
+Receiver & NMSE (dB) & Mean time (ms)\\
+Learned receiver & $-13.87$ & 3.98\\
+OptShrink~\cite{nadakuditi2014}, tuned offline & $-13.20$ & 13.21\\
+OptShrink, rank search, final filter & $-13.72$ & 11.58\\
+OptShrink, rank search, filter each step & $-14.15$ & 101.87\\
+EM100 (100 unfiltered EM steps) & $-9.96$ & 10.68\\
+\hline
+\end{tabular*}\par
+\smallskip
+
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\multicolumn{5}{@{}l}{\textbf{Training with and without labels} ($K=4$, 20 input pilots)}\\
+\multicolumn{5}{@{}l}{Scores use the final training epoch.}\\
+ & \multicolumn{3}{c}{NMSE (dB) at test SNR} & 90th percentile\\
+Receiver and training & 0 dB & 10 dB & 20 dB & time (ms)\\
+Proposed, label-free   & $-4.387$ & $-12.579$ & $-22.021$ & 4.63\\
+Proposed, supervised   & $-4.369$ & $-12.534$ & $-20.848$ & 4.61\\
+Our URformer~\cite{xiao2026}, label-free
+                       & $-3.800$ & $-10.508$ & $-14.464$ & 4.52\\
+Our URformer, supervised
+                       & $-3.622$ & $-10.770$ & $-15.046$ & 4.60\\
+\hline
+\end{tabular*}
+\end{table}

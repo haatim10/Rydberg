@@ -1,0 +1,883 @@
+
+PAGE 1
+1
+Hankel-Structured Channel Estimation for
+Magnitude-Only Rydberg Atomic Receivers: When
+Does Structure Help?
+Abdullah Haatim
+Abstract—Rydberg atomic receivers measure the amplitude of
+an incident radio-frequency field without directly observing its
+phase, making complex channel estimation a challenging phase-
+retrieval problem. This paper investigates when the known spatial
+structure of a multipath channel can improve such magnitude-
+only channel estimation. We propose a Hankel-structured exten-
+sion of expectation–maximization Gerchberg–Saxton (EM-GS)
+that exploits the relationship between channel coefficients across a
+uniform linear array. The method selects the amount of structure
+using held-out pilot measurements and falls back to the original
+EM-GS estimator when a useful constraint cannot be identified.
+Our analysis and simulations show that structural information
+is most beneficial when the channel is simple relative to the
+structural capacity of the array, while its benefit decreases as
+channel complexity approaches that capacity. We further show
+that effective channel rank relative to array capacity describes
+this behaviour more consistently than the number of propagation
+paths alone and remains predictive on previously unseen channel
+distributions. These results provide a practical explanation of
+when spatial structure should be exploited in magnitude-only
+channel estimation and when an estimator should instead rely
+on the unconstrained solution.
+Index Terms—Rydberg atomic receiver, channel estimation,
+phase retrieval, Hankel matrix, constrained Cram ´er–Rao bound,
+effective rank.
+I. INTRODUCTION
+S
+IXTH-GENERATION wireless systems are expected to
+operate over wider bandwidths and at increasingly high
+carrier frequencies, placing new demands on receiver sensi-
+tivity and reconfigurability. Quantum sensing has emerged as
+one possible response, and Rydberg atomic receivers have re-
+cently attracted attention for wireless communications [1], [2].
+These receivers use laser-excited atoms to sense an incident
+radio-frequency field through changes in optical transmission.
+Unlike a conventional coherent receiver, however, the optical
+readout directly provides the field amplitude rather than its
+complex value, so the channel phase is not directly observed.
+Recovering a complex channel from these amplitude-only
+measurements is a phase-retrieval problem. A known reference
+field makes this recovery possible by converting relative phase
+into observable amplitude. Existing approaches include itera-
+tive phase-retrieval methods [3], gradient descent with struc-
+tural projection [5], and unrolled networks [4]. These works
+mainly focus on improving channel estimation performance.
+Less attention has been given to a more basic question: when
+A. Haatim is with the Department of Electrical and Electronics Engineering,
+Birla Institute of Technology and Science, Pilani — Pilani Campus, India (e-
+mail: f20220519@pilani.bits-pilani.ac.in).
+does imposing channel structure actually help, and when does
+that structure become too restrictive? This paper addresses that
+question using the spatial structure of multipath channels on
+a uniform linear array.
+We propose a Hankel-structured extension of EM-GS for
+magnitude-only channel estimation. The estimator exploits the
+exponential structure of the channel across the array, selects
+the structural order using held-out pilot measurements, and
+falls back exactly to EM-GS when the measurements do not
+support a useful constraint. We then study how the benefit
+of the Hankel constraint changes with the array size and the
+complexity of the channel. Path count alone does not fully de-
+scribe this behaviour, so we also describe channel complexity
+using its effective rank relative to the available Hankel rank.
+Finally, we test this relationship on two additional channel
+distributions.
+II. SYSTEMMODEL
+We consider an uplink system withKsingle-antenna users
+and one Rydberg atomic receiver, as shown in Fig. 1. The
+receiver containsNvapor-cell receive elements arranged in a
+uniform linear array (ULA). Each vapor cell contains atoms
+that are excited to Rydberg states using probe and coupling
+lasers. The RF signals transmitted by the users interact with
+these atoms. A known RF reference field is also applied at the
+receiver. The atomic response changes the probe laser passing
+through the vapour cell, and this change is measured using a
+photodetector. The receiver therefore measures the strength of
+the total RF field, but it does not directly observe its complex
+phase [1].
+We model the channel between each user and the array
+using several propagation paths. A path may represent a signal
+arriving directly from the user or after interacting with objects
+in the environment. For userk, the channel coefficient at the
+nth receive element is
+gk[n] =
+Lk∑︂
+ℓ=1
+αℓ,ke−ȷ(n−1)ψℓ,k , ψ ℓ,k =πsinθ ℓ,k,(1)
+whereL k is the number of propagation paths for userk,
+αℓ,k is the complex gain of pathℓ, andθ ℓ,k is its angle of
+arrival. In our simulations,L k is selected between3and7,
+following the channel setting in [5].
+The exponential term in (1) describes how the phase of one
+propagation path changes as we move from one array element
+
+PAGE 2
+2
+Fig. 1. Uplink of the Rydberg atomic receiver.Ksingle-antenna users transmit known pilot signals toNvapour-cell receive elements arranged as a uniform
+linear array. The user RF signals and a known reference RF field interact with the Rydberg atoms. Probe and coupling lasers are used for the atomic readout,
+and the photodetector measures the magnitude of the total field. The estimator therefore observesZwithout directly observing its phase.
+to the next. To see this, consider a single path arriving at the
+array from an angleθ. The signal reaches the different array
+elements at slightly different times because the elements are at
+different positions. This difference in travel distance produces
+a phase difference between adjacent elements.
+With half-wavelength spacing between the array elements,
+the phase change between two neighbouring elements is
+ψ=πsinθ.(2)
+The first array element has no additional phase shift from
+the array position. The second element has a phase shift ofψ,
+the third has a phase shift of2ψ, and so on. Therefore, the
+samples produced by one path across the array have the form
+1, e −ȷψ, e −ȷ2ψ, . . . , e −ȷ(N−1)ψ .(3)
+The factor
+e−ȷ(n−1)ψℓ,k (4)
+in (1) represents exactly this phase pattern for pathℓ. The
+coefficientα ℓ,k determines the strength and initial phase of
+that path. Since several paths can arrive at the receiver, their
+contributions are added together to produce the final channel
+coefficientg k[n].
+The channel coefficients of userkare collected into the
+vector
+gk =
+[︁gk[1]g k[2]· · ·g k[N] ]︁T
+,(5)
+and the channels of allKusers are collected into
+G=
+[︁g1 g2 · · ·g K
+]︁
+∈C N×K .(6)
+During channel estimation, theKusers transmitPknown
+pilot symbols. These pilots are collected in
+S∈C K×P .(7)
+Each row ofScontains the pilots transmitted by one user,
+while each column represents one pilot transmission. The same
+pilot matrix is used when comparing the different channel
+estimators.
+If the receiver could observe the complete complex signal,
+the contribution from the users would beGS. However, the
+Rydberg receiver considered here measures magnitude rather
+than directly measuring this complex value. A known reference
+RF field is therefore applied at the receiver. We denote this
+reference by
+B∈C N×P .(8)
+The reference field is known in both amplitude and phase.
+It is important because the magnitude of an unknown signal
+alone does not directly reveal its phase. When the unknown
+user signal is combined with a known reference, the resulting
+magnitude depends on their relative phase. This provides
+information that can be used to estimate the complex channel.
+Including noise, the field before the magnitude measurement
+is
+=GS+B+W,(9)
+where the noise is modeled as complex Gaussian,
+Wnp ∼ CN(0, σ 2).(10)
+The noise is therefore added before the magnitude is mea-
+sured. The Rydberg receiver observes
+
+PAGE 3
+3
+Z=|GS+B+W|,(11)
+where| · |is applied to every element of the matrix.
+Equation (11) is the main measurement model used in
+this work. The pilotsSand reference fieldBare known,
+and the receiver measuresZ. The unknown quantity is the
+complex channel matrixG. The channel-estimation problem
+is therefore to recoverGeven though the receiver does not
+directly observe the phase of the received signal.
+We assume a narrowband, frequency-flat channel during
+the pilot interval. The path gains are modeled as independent
+circularly symmetric complex Gaussian variables, and the an-
+gles of arrival are independently generated over(−90 ◦,90 ◦).
+The users have equal received power, and the reference field
+remains known at the receiver. For a fair comparison, all
+estimators use the same channel, pilots, reference field, and
+noise realization within each Monte Carlo trial.
+The reference-to-signal ratio (RSR) is the reference power
+divided by the single-user received signal power. The signal-
+to-noise ratio (SNR) is the single-user received signal power
+divided byσ 2.
+III. PROPOSEDESTIMATOR
+A. Structure and its Capacity
+The rank of a matrix tells us how many independent
+components are needed to describe it. A low-rank matrix is
+therefore described using only a small number of important
+components. To use this idea for our channel, we first arrange
+the channel into a Hankel matrix. A Hankel matrix is a matrix
+in which the same channel samples are repeated along the
+antidiagonals. For example, consider
+g=
+[︁g1 g2 g3 g4 g5
+]︁T
+.(12)
+One possible Hankel representation is
+H(g) =
+⎡
+⎣
+g1 g2 g3
+g2 g3 g4
+g3 g4 g5
+⎤
+⎦ .(13)
+We use this representation because the channel in (1) is not
+a random collection of values. It is made up of propagation
+paths, and each path produces a complex exponential pattern
+across the array elements. When this type of channel is
+written as a Hankel matrix, each path contributes one rank-
+one component. For example, a channel containing one path
+produces a Hankel matrix with rank at most one. Two paths
+produce a matrix with rank at most two. In general, for a
+channel withL k paths,
+rankH p(gk)≤L k.(14)
+Therefore, when the channel has only a few important paths,
+its Hankel matrix can have a low rank [11], [12]. This is why
+we use the Hankel representation: it changes the multipath
+structure of the channel into a low-rank matrix structure that
+can be used during channel estimation.
+The maximum possible rank of the Hankel matrix depends
+on the number of array elements. For an(N−p)×(p+ 1)
+Hankel matrix, the maximum rank is
+min(N−p, p+ 1).(15)
+Choosingpso that the matrix is as balanced as possible
+gives
+rmax(N) =
+⌈︃N
+2
+⌉︃
+.(16)
+For example, ifN= 16, the maximum Hankel rank is8.
+If the channel has only three important paths, its Hankel rank
+can be at most3. This is much smaller than the maximum
+rank of8, so there is useful low-rank structure that can be
+used during estimation. If the channel rank is already close
+to8, there is less low-rank structure available. In this case,
+forcing the channel to have a much smaller rank may remove
+part of the real channel.
+B. The Estimator
+EM-GS estimates the channel from the magnitude mea-
+surements, but it does not follow the rank structure discussed
+earlier. To include this structure, we apply a Cadzow projection
+to the EM-GS channel estimate. There are three main steps.
+First, the channel estimate is converted into the Hankel matrix
+described earlier.
+Next, singular value decomposition (SVD) is applied to the
+Hankel matrix. SVD separates the matrix into components and
+gives a singular value for each component. A larger singular
+value means that the component has a larger contribution to
+the matrix. For example, suppose the singular values are
+σ1 = 10, σ 2 = 6, σ 3 = 0.3.(17)
+Here, the three singular values are10,6, and0.3. If we
+decide to use a rank of2, we keep the two largest components,
+corresponding to10and6, and remove the smaller component
+corresponding to0.3. The resulting matrix therefore has rank
+2. If the true channel has only two important components,
+the removed component may mainly come from noise or
+estimation error.
+After the rank reduction, the matrix is converted back into
+a channel vector. The entries along each antidiagonal are
+averaged because they represent the same channel sample.
+These steps can be written as
+Pr(g) =H †
+p (Πr(Hp(g))),(18)
+whereΠ r keeps therlargest singular values andH †
+p
+converts the Hankel matrix back into a channel vector by
+averaging its antidiagonals.
+The estimate from EM-GS is then adjusted using this
+projection. We call the new approach Hankel-structured EM-
+GS (HS-GS). Choosingris important because a rank that is
+too large may remove very little, while a rank that is too small
+may remove useful parts of the channel.
+
+PAGE 4
+4
+C. Choosing the Hankel Rank
+The Hankel projection requires us to choose the rankr.
+However, the correct rank is not known at the receiver, so we
+choose it using the pilot measurements. We set aside30%of
+the pilots to choose the rank, and the remaining70%are used
+to estimate the channel. For example, if30pilots are available,
+about21are used for channel estimation and9are kept for
+selecting the rank.
+For each possible rank,
+r∈ {1,2, . . . , r max},(19)
+we obtain a channel estimate and use it to predict the mag-
+nitude measurements of the held-out pilots. We then compare
+these predicted magnitudes with the actual measurements. The
+rank with the smallest difference, or residual, is selected.
+For example, supposer max = 8. We test the ranks from1
+to8. Ifr= 3gives the smallest error in the pilots in doubt,
+we choose
+ˆr= 3.(20)
+We then keep the three strongest singular-value components
+in the Hankel projection.
+This method does not require the true number of propaga-
+tion pathsL k. If the selected rank isr max, all singular-value
+components are kept and the Hankel projection does not lower
+the rank. In this case, HS-GS goes back to the original EM-GS
+estimator.
+IV. PERFORMANCEREFERENCES
+A. Information in an Amplitude Measurement
+The Cram ´er–Rao lower bound (CRLB) is used as a the-
+oretical reference for channel estimation. In simple terms, it
+tells us how accurately an unbiased estimator could estimate
+the channel from the available measurements. The amount of
+information contained in the measurements therefore affects
+the CRLB.
+This is important for the Rydberg receiver because it mea-
+sures only the amplitude of the received signal, not its full
+complex value. For example, suppose the noiseless received
+signal is
+s= 3 +j4.(21)
+A complex receiver can observe both the real part,3, and
+the imaginary part,4. The amplitude-only receiver instead
+observes
+|s|=
+√︁
+32 + 42 = 5.(22)
+Knowing only the value5does not tell us that the original
+signal was3 +j4. Other complex values can have the same
+amplitude. Therefore, an amplitude measurement contains less
+information than a full complex measurement.
+When complex Gaussian noise is added before the ampli-
+tude is measured, the measured amplitude follows a Rician
+distribution. We use this Rician model to calculate the Fisher
+information matrixJand the corresponding CRLB [6], [1].
+The Fisher information matrix describes how much informa-
+tion the measurements contain about the unknown channel.
+A simple example can be used to understandJ. Let the
+complex signal be
+s=x+jy,(23)
+wherexis the real part andyis the imaginary part. The
+receiver measures only
+a=|s|=
+√︁
+x2 +y 2.(24)
+For example, ifx= 3andy= 4, thena= 5. We can then
+check how much the measured amplitude changes whenxor
+ychanges:
+[︄∂a
+∂x
+∂a
+∂y
+]︄
+=
+[︃3/5
+4/5
+]︃
+.(25)
+This tells us the direction in which this amplitude measure-
+ment provides information about the unknown complex signal.
+The Fisher information from this measurement has the form
+J∝
+[︃
+3/5
+4/5
+]︃[︁3/5 4/5 ]︁
+=
+[︃
+9/25 12/25
+12/25 16/25
+]︃
+.(26)
+This matrix has rank one. This means that one amplitude
+measurement gives information in only one direction. We do
+not have enough information from this one measurement to
+find the real and imaginary parts separately. This agrees with
+the earlier example: knowing that the amplitude is5is not
+enough to know that the signal is exactly3 +j4.
+In practice, we use several pilot measurements. Each pilot
+gives some information about the unknown channel. The in-
+formation from all of these measurements is combined to form
+the full Fisher information matrixJ. Therefore,Jdescribes
+the information provided by all the measurements used for
+channel estimation.
+The Hankel structure also allows us to use the larger
+array differently. The channel coefficients across the array
+are not completely independent because they are produced by
+the same propagation paths. The Hankel constraint uses this
+relationship between the array elements. This allows HS-GS
+to make use of the additional spatial structure provided by a
+larger array.
+B. Constrained Cram ´er–Rao Bound
+The CRLB described above treats each channel coefficient
+as a separate unknown. However, our channel coefficients are
+connected because they are produced by the same propagation
+paths. For example, consider
+g=
+[︁g1 g2 g3 g4
+]︁T
+.(27)
+The ordinary CRLB allowsg 1,g 2,g 3, andg 4 to take
+any values. In our channel model, things are not completely
+independent. These values are connected through the path
+gains and angles in (1). The constrained CRLB (CCRB)
+includes this additional information.
+The CCRB is calculated as [14], [15]
+
+PAGE 5
+5
+TABLE I
+SIMULATION CONFIGURATIONS USED IN THE NUMERICAL EXPERIMENTS.
+Config.TOrder searchPRSR (dB) Generator SNR (dB)
+A 100 25 10, 30 12 TB{−5, . . . ,20}
+B 50 20 30 12 TB{−5, . . . ,20}
+C 100 25 20 10 TDU[−10,20]
+D 50 20 30 12 TB5
+CCRB =U(U T J U)−1U T ,(28)
+whereJis the Fisher information matrix calculated in the
+previous section. The matrixUdescribes the ways in which
+the channel is allowed to change while still following the
+multipath channel model.
+We use both the CRLB and CCRB only as reference curves.
+The ordinary CRLB treats the channel coefficients separately,
+while the CCRB also uses the known multipath structure. The
+difference between them therefore gives us an idea of how
+much improvement may be possible by using this structure.
+These bounds are derived for unbiased estimators, while
+EM-GS and HS-GS are not assumed to be unbiased. Therefore,
+we do not treat the CRLB or CCRB as absolute lower limits
+on their measured NMSE.
+V. NUMERICALRESULTS
+A. Experimental Setup
+We use simulations to compare EM-GS with the proposed
+HS-GS estimator. The channels are generated using the mul-
+tipath model in (1). Unless otherwise stated, we useN= 32
+array elements,K= 3users, and an RSR of12dB.
+Each result is obtained using300–400Monte Carlo trials.
+In simple terms, this means that we repeat the simulation hun-
+dreds of times with different channel and noise realizations.
+For a fair comparison, EM-GS and HS-GS use exactly the
+same data in each trial. For example, if one trial generates
+a particular channel, pilot sequence, reference signal, and
+noise realization, both estimators receive those same values.
+Therefore, any difference between their results comes from the
+Hankel projection used by HS-GS. If the projection is disabled,
+HS-GS gives the same result as EM-GS.
+For each trial, we see how much better HS-GS performs
+compared with EM-GS. We then use the median improvement
+across all trials as the main performance measure. Most exper-
+iments are performed at fixed SNR values. For the effective-
+rank experiments, the SNR is randomly selected between−10
+and20dB for each trial, and the results are then grouped
+according to SNR.
+Table I summarizes the four simulation configurations used
+in the experiments.
+B. Performance Against the Reference Curves
+We first compare EM-GS and HS-GS with the CRLB and
+CCRB discussed in Section IV. Fig. 2(a) shows the NMSE
+as the SNR changes from−5to20dB. This experiment uses
+configuration A withN= 32andP= 30.
+HS-GS performs better than EM-GS at all six SNR values.
+The improvement ranges from2.46to3.05dB, with an
+average improvement of2.68dB. The Hankel projection is
+active in all trials for this experiment.
+The EM-GS result is also close to the ordinary CRLB at
+SNR values of5dB and above, with a difference of at most
+0.143dB. This shows that the ordinary CRLB gives a useful
+reference for the baseline estimator.
+The CCRB is around7.05–7.11dB below the ordinary
+CRLB. Recall that the main difference between these two ref-
+erences is that the CCRB uses the known geometric structure
+of the channel. The gap between them therefore shows the
+possible benefit of using this additional channel information.
+HS-GS uses some of this structure and improves over EM-GS,
+but it still remains4.39–4.93dB above the CCRB.
+We define the HS-GS gain as
+∆HS = NMSEEM−GS −NMSE HS−GS,(29)
+where a positive value means that HS-GS performs better
+than EM-GS.
+C. Effect of Array Size
+We next study how the number of array elements affects
+the benefit of the Hankel structure. We test
+N∈ {8,16,32}.(30)
+For each array size, the result is averaged over two pilot
+counts and six SNR values. This gives a total of12operating
+points. The results are summarized below.
+NRatio of sums Paired median Baseline NMSE
+8−0.254 +0.225−8.705
+16 +0.966 +1.081−8.672
+32 +2.934 +3.226−8.700
+The benefit of HS-GS becomes larger as the array size
+increases. Using the paired median, the gain increases from
+0.225dB whenN= 8to3.226dB whenN= 32.
+This can be understood using the maximum Hankel rank
+discussed earlier,
+rmax =
+⌈︃N
+2
+⌉︃
+.(31)
+For example,
+N 8 16 32
+rmax 4 8 16 (32)
+WhenN= 8, the Hankel matrix can have a maximum
+rank of only4. If the channel contains several important
+components, there may not be much low-rank structure left to
+use. Forcing the estimate to a smaller rank can then remove
+part of the actual channel.
+WhenN= 32, the maximum Hankel rank increases to16.
+The same type of multipath channel can now use a smaller
+part of the available rank. This means there is more useful
+low-rank structure for HS-GS to exploit, which explains why
+the improvement becomes much larger asNincreases.
+
+PAGE 6
+6
+−5 0 5 10 15 20
+SNR (dB)
+−30
+−20
+−10
+0
+NMSE (dB)
+unconstrained CRLB
+(does not model the prior)
+(a) N = 32, P = 30
+geometric CCRB (primary reference)
+EM-GS
+HS-GS (proposed)
+8 16 32
+array size N
+0
+1
+2
+3
+ΔHS (dB)
+predicted failure
+(b) aperture, same configuration
+P = 10
+P = 30
+EM-GS (right axis)
+−14
+−12
+−10
+−8
+−6
+−4
+−2
+EM-GS NMSE (dB)
+Fig. 2. Performance of EM-GS and HS-GS using configuration A. (a) NMSE versus SNR forN= 32andP= 30, together with the CRLB and CCRB
+reference curves. (b) HS-GS gain versus the number of array elements for two pilot counts. Positive gain means that HS-GS performs better than EM-GS.
+An important observation is that EM-GS itself does not
+improve much when the array size increases. Its NMSE
+changes by less than0.2dB betweenN= 8andN= 32.
+Without the Hankel constraint, the channel coefficients at
+different array elements are treated separately. Adding more
+array elements therefore gives more measurements, but it also
+adds more unknown channel coefficients.
+AtN= 8, the two ways of measuring the HS-GS improve-
+ment give different answers. The paired median gives a small
+positive gain of0.225dB, while the ratio of the total squared
+errors gives−0.254dB. A negative value means that HS-GS
+has a larger total squared error than EM-GS.
+This happens partly because HS-GS does not apply a low-
+rank projection in every trial. AtN= 8, the projection is
+inactive in41.8%of the trials, so HS-GS gives exactly the
+same result as EM-GS in those trials. This keeps the typical,
+or median, difference close to zero. In some of the remaining
+trials, however, the small Hankel rank can cause the projection
+to remove useful channel components. These larger errors have
+more effect on the total squared error, which explains why the
+two performance measures give different results atN= 8.
+D. Effect of Channel Complexity
+We next study whether the number of propagation paths
+affects the benefit of the Hankel constraint. We keep the array
+size fixed atN= 32and the SNR at5dB, and change only
+the number of pathsL. The same value ofLis used for all
+users.
+The results show a clear trend. When the channel has only
+L= 2paths, HS-GS improves over EM-GS by7.04dB. As the
+number of paths increases, the improvement becomes smaller.
+AtL= 16, the gain becomes−0.12dB, which means that
+the Hankel constraint no longer helps.
+This can be understood from the rank of the Hankel matrix.
+SinceN= 32, the maximum Hankel rank is
+rmax =
+⌈︃32
+2
+⌉︃
+= 16.(33)
+Consider the two ends of the experiment. With only two
+paths, the channel can have a Hankel rank of at most2, while
+the matrix can support a rank of up to16. The channel is
+therefore strongly low rank, and there is useful structure for
+HS-GS to use. In contrast, whenL= 16, the channel can use
+most or all of the available Hankel rank. In this case, forcing
+a low-rank approximation can remove an important part of the
+real channel instead of only removing estimation error.
+The EM-GS baseline changes by only0.191dB over the
+same experiment. Therefore, the large change in HS-GS gain
+mainly comes from the changing usefulness of the Hankel
+constraint.
+These results show that the Hankel constraint works best
+when the channel has relatively few important components
+compared with the maximum Hankel rank. However, simply
+counting the number of paths is not always enough to describe
+the real complexity of the channel. We take a closer look at
+this next using effective rank.
+E. Effective Rank
+Two channels can have the same number of paths but still
+have different levels of complexity. For example, consider two
+channels that both have four paths. In the first channel, all
+four paths may have similar strength. In the second channel,
+two paths may be strong while the other two are very weak.
+Although both channels haveL= 4, the second channel
+can behave more like a channel with only two important
+components.
+The singular values of the Hankel matrix help us measure
+this difference. A large singular value represents an important
+component of the matrix, while a very small singular value
+represents a weak component. For example, consider
+[10,9,8,7](34)
+and
+[10,8,0.2,0.1].(35)
+Both matrices can have rank4. However, in the second
+case, most of the matrix can be explained by the first two
+components. Its real complexity is therefore much smaller than
+its ordinary rank suggests.
+
+PAGE 7
+7
+To measure this, we use the effective rank proposed in [13],
+reff = exp
+(︄
+−
+∑︂
+i
+pi lnp i
+)︄
+, p i = σi∑︁
+j σj
+,(36)
+whereσ i are the singular values of the Hankel matrix. The
+valuep i represents the relative importance of each singular
+value. If many singular values are important,r eff is large. If
+only a few are important,r eff is small.
+We then compare the effective rank with the highest rank
+that the Hankel matrix can support. We define
+ρ= reff
+rmax
+.(37)
+The valueρcan be understood as the fraction of the
+available Hankel rank that is effectively being used by the
+channel. For example, if
+reff = 4, r max = 16,(38)
+then
+ρ= 4
+16 = 0.25.(39)
+This means that the channel effectively uses about one
+quarter of the available Hankel rank. We would expect the low-
+rank structure to be useful in this case. If insteadr eff = 14,
+then
+ρ= 14
+16 = 0.875.(40)
+The channel now uses most of the available rank, so there
+is much less low-rank structure left to use.
+Fig. 3 shows the HS-GS gain againstρforN∈
+{16,32,64}. The gain approaches zero at
+ρ= 0.588,0.518,0.544,(41)
+forN= 16,32, and64, respectively. Although the array
+size increases from16to64, these values stay relatively close
+to each other. In the cases tested here, this suggests that the
+Hankel constraint is most useful when the channel effectively
+uses about half or less of the available Hankel rank.
+We also carried out a test to see what happens when the
+channel becomes more complex and the low-rank constraint
+starts to become harmful. In this test, the projection was forced
+to remain active. Atρ= 0.735, the gain becomes−0.075dB.
+The negative gain shows that forcing a low-rank constraint on
+a complex channel can make the estimate worse. The adaptive
+rank selection helps prevent this problem because HS-GS can
+fall back to EM-GS.
+These results suggest thatρis a useful way to describe when
+the Hankel constraint helps. However, it does not completely
+determine the amount of improvement, since the exact HS-
+GS gain still changes with array size. Also,ρis calculated
+here using the true noiseless channel, which is not known at
+the receiver. We therefore useρto understand the simulation
+results rather than as something that the estimator uses directly.
+0.1 0.2 0.3 0.4 0.5
+ρ = reff/rmax
+0
+1
+2
+3
+4
+5
+6
+7
+ΔHS (dB)
+N = 16
+N = 32
+N = 64
+Fig. 3. HS-GS gain against the normalized effective rankρ=r eff/rmax for
+N∈ {16,32,64}. The gain approaches zero at similar values ofρfor the
+three array sizes.
+F . Evaluation on Different Channel Distributions
+So far, the relationship betweenρand the HS-GS gain has
+been obtained from our original channel simulations. We now
+test whether this relationship is still useful when the paths are
+generated differently.
+The idea of this test is simple. We first use the relationship
+already obtained betweenρand the HS-GS gain to make
+a prediction. We then generate channels using a different
+distribution, run HS-GS, and compare the measured gain with
+the prediction. The previously obtained relationship is not
+changed using the new results.
+For example, the first test uses a clustered Saleh–Valenzuela
+channel. In this model, propagation paths occur in clusters
+instead of being generated in the same way as in the origi-
+nal simulations. For this channel distribution, the normalized
+effective rank is
+ρ= 0.331.(42)
+From the previously obtained relationship, this value ofρ
+predicts an HS-GS gain of
+∆HS = 1.30 dB.(43)
+After running276trials, the measured gain is1.173dB, with
+a95%confidence interval of[1.017,1.380]dB. Therefore, the
+difference between the predicted and measured gains is only
+0.13dB.
+A second channel distribution is tested in the same way. In
+this case,
+ρ= 0.400.(44)
+The predicted gain is0.648dB. After266trials, the
+measured gain is0.963dB, with a95%confidence interval
+of[0.808,1.086]dB. The prediction error is0.315dB.
+The two results are summarized below.
+ρPredicted gain Measured gain Error
+0.331 1.30dB1.173dB0.13dB
+0.400 0.648dB0.963dB0.315dB
+
+PAGE 8
+8
+These results are important because the new channel dis-
+tributions were not used to obtain the original relationship
+betweenρand the HS-GS gain. The relationship still gives
+reasonably close predictions when the path distributions are
+changed.
+However, these tests do not use a completely different
+channel model. Both new channel distributions still follow
+the geometric channel model in (1). What changes is how
+the number of paths, their strengths, and their angles are
+generated. Therefore, these results suggest that the relationship
+can extend across different multipath distributions within the
+channel model considered in this work.
+G. Additional Results
+We also look at how the number of users affects the results
+and whether it has a large effect on the benefit of HS-GS. We
+test
+K∈ {2,3,4}.(45)
+For SNR values of5dB and above, the HS-GS gain changes
+by only0.094dB across these three cases. Therefore, within
+the range tested, changing the number of users has only a small
+effect on the improvement provided by the Hankel constraint.
+We also examine the computational cost of HS-GS. The
+main extra cost comes from choosing the Hankel rank. This
+rank-selection step accounts for57.7–85.5%of the total run-
+time.
+Finally, we test whether the Hankel projection needs to be
+applied repeatedly during the EM-GS iterations. We compare
+two approaches. In the first approach, the projection is applied
+during the EM-GS iterations. In the second approach, EM-GS
+is completed first and the Hankel projection is applied only
+once at the end.
+The difference in mean gain between these two approaches
+is only0.003dB. This is a very small difference. It suggests
+that, in the cases tested here, the biggest benefit comes from
+applying the Hankel structure itself rather than from applying
+the projection repeatedly during the EM-GS iterations.
+VI. LIMITATIONS ANDCONCLUSION
+This work studies when low-rank Hankel structure can
+help magnitude-only channel estimation for Rydberg atomic
+receivers.
+The main point is easy to understand. The Hankel constraint
+is useful when the channel is simple compared with the rank
+that the Hankel matrix can support. For example, a channel that
+only needs a few important components has more low-rank
+structure that can be used during estimation. As the channel
+becomes more complex and uses most of the available rank,
+the benefit becomes smaller. If a low-rank constraint is forced
+on a channel that is too complex, it can eventually make the
+estimate worse.
+The experiments first show this using the number of prop-
+agation paths. AtN= 32, the HS-GS gain decreases from
+7.04dB whenL= 2to−0.12dB whenL= 16. However, the
+number of paths alone is not a complete measure of channel
+complexity because some paths can be much weaker than
+others.
+We therefore use the normalized effective rank
+ρ= reff
+rmax
+,(46)
+which compares the effective rank of the channel with the
+maximum rank of the Hankel matrix. For example,ρ= 0.25
+means that the channel effectively uses only about one quarter
+of the available rank.
+ForN= 16,32, and64, the HS-GS gain approaches zero
+atρ= 0.588,0.518, and0.544, respectively. These values stay
+roughly the same even though the array size increases by a
+factor of four. In the cases tested here, this suggests that the
+Hankel constraint is most useful when the channel effectively
+uses about half or less of the available Hankel rank.
+The relationship is also examined using two additional
+channel distributions. The predicted HS-GS gains differ from
+the measured gains by0.13and0.315dB. These findings give
+more evidence that normalized effective rank is a useful way to
+understand when the Hankel structure helps within the channel
+model considered here.
+Limitations.All results in this work are obtained from
+simulations. We have not yet tested the method using measured
+hardware data or recorded Rydberg channels. The additional
+channel distributions also still follow the geometric ULA
+model in (1). Therefore, the results do not show that the same
+behaviour will hold when the actual channel does not follow
+this model.
+Another limitation is thatρis calculated using the true
+noiseless channel in our simulations. The receiver does not
+know this channel in practice. Therefore,ρis currently used
+to explain when the method works rather than as a value that
+the receiver can calculate before channel estimation.
+Finally, although the point where the HS-GS gain ap-
+proaches zero is similar across the tested array sizes, the exact
+amount of gain does not perfectly followρ. Therefore,ρhelps
+explain the useful region of the Hankel constraint, but it does
+not completely predict its performance in every case. The
+CRLB and CCRB are also used only as theoretical reference
+curves because the estimators considered here are not assumed
+to be unbiased.
+REFERENCES
+[1] M. Cui, Q. Zeng, and K. Huang, “Towards atomic MIMO receivers,”
+IEEE J. Sel. Areas Commun., vol. 43, no. 3, pp. 659–673, 2025.
+[2] T. Gonget al., “Rydberg atomic quantum receivers for classical wireless
+communication and sensing,”IEEE Wireless Commun., vol. 32, no. 5,
+pp. 90–100, 2025.
+[3] R. W. Gerchberg and W. O. Saxton, “A practical algorithm for the
+determination of phase from image and diffraction plane pictures,”Optik,
+vol. 35, pp. 237–246, 1972.
+[4] J. Xiao, J. Wang, M. Zeng, H. Xu, X. Li, and A. Nallanathan,
+“Channel estimation for Rydberg atomic quantum receivers: unrolled
+phase retrieval from holographic snapshots,”IEEE Signal Process. Lett.,
+vol. 33, pp. 1696–1700, 2026.
+[5] B. Xu, J. Zhang, Z. Chen, B. Cheng, Z. Liu, Y .-C. Wu, and B. Ai,
+“Channel estimation for Rydberg atomic receivers,”IEEE Wireless
+Commun. Lett., vol. 14, no. 9, pp. 2957–2961, 2025.
+[6] R. Balan, “The Fisher information matrix and the Cram ´er–Rao bound
+in a non-AWGN model for the phase retrieval problem,” inProc. Int.
+Conf. Sampling Theory Appl. (SampTA), 2015.
+
+PAGE 9
+9
+[7] Y . Chen and Y . Chi, “Robust spectral compressed sensing via structured
+matrix completion,”IEEE Trans. Inf. Theory, vol. 60, no. 10, pp. 6576–
+6601, 2014.
+[8] K. H. Jin, D. Lee, and J. C. Ye, “A general framework for compressed
+sensing and parallel MRI using annihilating filter based low-rank Hankel
+matrix,”IEEE Trans. Comput. Imag., vol. 2, no. 4, pp. 480–495, 2016.
+[9] J. P. Haldar, “Low-rank modeling of localk-space neighborhoods
+(LORAKS) for constrained MRI,”IEEE Trans. Med. Imag., vol. 33,
+no. 3, pp. 668–681, 2014.
+[10] G. Tang, B. N. Bhaskar, P. Shah, and B. Recht, “Compressed sensing
+off the grid,”IEEE Trans. Inf. Theory, vol. 59, no. 11, pp. 7465–7490,
+2013.
+[11] J. A. Cadzow, “Signal enhancement—a composite property mapping
+algorithm,”IEEE Trans. Acoust., Speech, Signal Process., vol. 36, no. 1,
+pp. 49–62, 1988.
+[12] I. Markovsky, “Structured low-rank approximation and its applications,”
+Automatica, vol. 44, no. 4, pp. 891–909, 2008.
+[13] O. Roy and M. Vetterli, “The effective rank: a measure of effective
+dimensionality,” inProc. Eur . Signal Process. Conf. (EUSIPCO), 2007,
+pp. 606–610.
+[14] J. D. Gorman and A. O. Hero, “Lower bounds for parametric estimation
+with constraints,”IEEE Trans. Inf. Theory, vol. 36, no. 6, pp. 1285–1301,
+1990.
+[15] P. Stoica and B. C. Ng, “On the Cram ´er–Rao bound under parametric
+constraints,”IEEE Signal Process. Lett., vol. 5, no. 7, pp. 177–179,
+1998.

@@ -1,0 +1,68 @@
+MATCHED TRAINING: RESULTS AND CHECKPOINT CHOICE
+
+All four cases: same 20,000 training channels, 2,000 validation channels, 50 rounds, three independent fits, Adam settings, batch order and starting channel estimate.
+32 antennas, four users, 20 input pilots. Nine separate pilot targets are available during training for every case.
+With labels: train on the true channel. Without labels: train on nine withheld noisy magnitude measurements.
+No model gets the true channel at test time. Known reference and noise variance are supplied equally to all methods.
+Every fit finished all 50 rounds. Primary results use final weights. Secondary results use the checkpoint with the lowest shared validation likelihood loss; no true validation channel is used for this selection.
+These are our implementations. Published URformer accuracy remains unreproduced. Equal updates do not guarantee that either model has its best possible training recipe.
+This comparison covers the ordinary-SNR proposed core, not the high-SNR hybrid recovery branches.
+
+FINAL 50-ROUND WEIGHTS
+SNR | Proposed + labels | Proposed no labels | URformer + labels | URformer no labels | EM100
+NMSE (dB); lower is better:
+ -10 |   -0.3488 |   -0.1601 |    0.5158 |    1.8929 |    8.8116
+  -5 |   -1.8322 |   -1.8102 |   -1.0505 |   -1.3896 |    4.1525
+   0 |   -4.3692 |   -4.3866 |   -3.6220 |   -3.7999 |   -1.5730
+   5 |   -8.1811 |   -8.1543 |   -7.1354 |   -7.0468 |   -6.9707
+  10 |  -12.5345 |  -12.5787 |  -10.7697 |  -10.5083 |  -12.0950
+  15 |  -16.8773 |  -17.3424 |  -13.7022 |  -13.1730 |  -17.1283
+  20 |  -20.8476 |  -22.0214 |  -15.0463 |  -14.4638 |  -22.1380
+BER (%); same data and exact Rician detector:
+ -10 | 43.122355 | 43.153636 | 44.653066 | 44.180044 | 45.351410
+  -5 | 29.520162 | 29.633331 | 33.108266 | 31.238556 | 34.248352
+   0 | 11.978912 | 11.907705 | 14.547221 | 13.925171 | 15.518188
+   5 |  1.053619 |  1.060486 |  1.548513 |  1.601156 |  1.515198
+  10 |  0.003815 |  0.005341 |  0.013733 |  0.020091 |  0.006104
+  15 |  0.000000 |  0.000000 |  0.000509 |  0.000000 |  0.000000
+  20 |  0.000000 |  0.000000 |  0.000254 |  0.000000 |  0.000000
+
+COMMON VALIDATION-CHOSEN WEIGHTS
+SNR | Proposed + labels | Proposed no labels | URformer + labels | URformer no labels | EM100
+NMSE (dB); lower is better:
+ -10 |   -0.3378 |   -0.1586 |   -0.4319 |    3.1580 |    8.8116
+  -5 |   -1.8256 |   -1.8098 |   -2.0049 |   -1.1078 |    4.1525
+   0 |   -4.3738 |   -4.3873 |   -4.4017 |   -3.9667 |   -1.5730
+   5 |   -8.1762 |   -8.1541 |   -7.7057 |   -7.6524 |   -6.9707
+  10 |  -12.5487 |  -12.5779 |  -11.3335 |  -11.7072 |  -12.0950
+  15 |  -16.9167 |  -17.3427 |  -14.5268 |  -15.8977 |  -17.1283
+  20 |  -20.9051 |  -22.0242 |  -16.1099 |  -18.6858 |  -22.1380
+BER (%); same data and exact Rician detector:
+ -10 | 43.130747 | 43.156687 | 43.071493 | 44.050598 | 45.351410
+  -5 | 29.518382 | 29.633840 | 30.096690 | 30.672455 | 34.248352
+   0 | 11.968740 | 11.905924 | 12.605540 | 13.177999 | 15.518188
+   5 |  1.047262 |  1.059723 |  1.219940 |  1.255290 |  1.515198
+  10 |  0.003815 |  0.005341 |  0.009410 |  0.010173 |  0.006104
+  15 |  0.000000 |  0.000000 |  0.000000 |  0.000000 |  0.000000
+  20 |  0.000000 |  0.000000 |  0.000000 |  0.000000 |  0.000000
+
+RUNTIME: measured final weights only. Full call including common starting estimate and pilot solve; one CPU thread, batch one, float64, PyTorch for every method.
+P20 p90 is the slower value across three fits and two fixed timing windows. Weight loading and data detection are excluded.
+proposed_supervised: P20 p90 4.613 ms; all-pilot-count p90 4.979 ms; observed maximum over full grid 5.638 ms.
+proposed_selfsupervised: P20 p90 4.626 ms; all-pilot-count p90 4.979 ms; observed maximum over full grid 7.645 ms.
+urformer_supervised: P20 p90 4.599 ms; all-pilot-count p90 4.702 ms; observed maximum over full grid 6.076 ms.
+urformer_selfsupervised: P20 p90 4.522 ms; all-pilot-count p90 4.634 ms; observed maximum over full grid 5.942 ms.
+GS100: P20 p90 2.783 ms; all-pilot-count p90 3.802 ms; observed maximum over full grid 4.290 ms.
+EM10: P20 p90 1.225 ms; all-pilot-count p90 1.489 ms; observed maximum over full grid 2.922 ms.
+EM100: P20 p90 9.608 ms; all-pilot-count p90 12.168 ms; observed maximum over full grid 13.322 ms.
+
+VALIDATION-CHOSEN EPOCHS:
+proposed_supervised: [30, 29, 28]
+proposed_selfsupervised: [48, 47, 48]
+urformer_supervised: [9, 9, 11]
+urformer_selfsupervised: [4, 6, 7]
+
+CHECKS: original preflight and full training replay passed. Additional audits replayed every cached training initializer, every saved NMSE score, selected BER counts using full Rice densities, and final-weight numerical precision.
+BER uses 512 physical channels and 32 data vectors per channel, with the same bits/noise across fits. Zero observed errors do not establish zero population BER.
+Paired intervals are descriptive and conditional on the three fitted models. Full histories, per-fit scores, original plots, weights and channel predictions are retained locally.
+The manuscript and earlier experiment records are unchanged.

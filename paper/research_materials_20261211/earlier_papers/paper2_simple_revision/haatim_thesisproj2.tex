@@ -1,0 +1,849 @@
+% =====================================================================
+% Paper 2, written in the same plain style as the author's ThesisProj draft.
+%
+% Every number here comes from a scored experiment. The prospective
+% registrations, re-registrations, and their scores are in reports/p16
+% through reports/p22.
+%
+% Claims are worded to match what the experiments support. In particular:
+%   * the paper claims training-design SENSITIVITY, not a proven mechanism;
+%   * the paired per-seed changes are the result; the endpoints are not
+%     separated from zero on three seeds and the paper says so;
+%   * the loss-imbalance mechanism is cited, not claimed;
+%   * the log-domain loss is reported as "no resolved difference".
+% =====================================================================
+\documentclass[journal]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+
+\DeclareMathOperator{\rank}{rank}
+\newcommand{\bG}{\mathbf{G}}
+\newcommand{\bS}{\mathbf{S}}
+\newcommand{\bB}{\mathbf{B}}
+\newcommand{\bW}{\mathbf{W}}
+\newcommand{\bZ}{\mathbf{Z}}
+\newcommand{\bg}{\mathbf{g}}
+\newcommand{\CN}{\mathcal{CN}}
+\newcommand{\Hank}{\mathcal{H}}
+
+\begin{document}
+
+\title{Does a Structural Rule Really Help?\\
+How Training Design Changes Channel Estimation\\
+for Rydberg Atomic Receivers}
+
+\author{Abdullah~Haatim%
+\thanks{A.~Haatim is with the Department of Electrical and Electronics
+Engineering, Birla Institute of Technology and Science, Pilani~--- Pilani
+Campus, India (e-mail: f20220519@pilani.bits-pilani.ac.in).}}
+
+\maketitle
+
+\begin{abstract}
+Rydberg atomic receivers are being studied for future wireless systems because
+they can sense radio-frequency fields using atoms. In the receiver considered
+here, the readout gives the magnitude of the received field but not its phase,
+so a channel estimator must recover missing phase information. An unrolled
+neural network can do this and can also include a rule that makes its channel
+estimate look more like a physical multipath channel. This paper asks whether
+an improvement from that rule really comes from the added structure, or whether
+it also depends on how the network is trained. We compare the same network with
+and without a Hankel low-rank step under three training designs. The first uses
+the usual loss over a wide signal-to-noise ratio (SNR) range. The second trains
+only over the SNR range used for the main comparison. The third keeps the full
+range but changes the loss so that noisy samples have less influence. Under the
+usual training, the structural step appears clearly helpful. Its measured
+benefit becomes much smaller under focused training and changes direction under
+the balanced loss. The step also hurts at low SNR and helps at high SNR, so a
+single average can hide the trade. These results show that the measured value
+of a structural rule can depend strongly on the training design. A fair claim
+about such a rule should therefore compare it under more than one reasonable
+training setup. The study is limited to one simulated receiver, one network,
+and a fixed training budget.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Algorithm unrolling, channel estimation, evaluation methodology, phase
+retrieval, Rydberg atomic receiver, structural priors.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+\IEEEPARstart{S}{ixth-generation} wireless systems are expected to use wider
+bandwidths and higher carrier frequencies, which creates new demands on radio
+receivers. Rydberg atomic receivers are one possible approach because highly
+excited atoms can respond to radio-frequency fields over a wide frequency
+range. They have been studied for communication reception, field sensing, and
+channel estimation~\cite{cui2025,xu2025,xiao2026}. This paper considers a
+magnitude-only Rydberg receiver. Its optical readout measures the strength of
+the total field but does not directly give the phase. Recovering the complex
+wireless channel from these measurements is therefore a phase-retrieval
+problem. Iterative algorithms can solve this problem, and \emph{unrolling} can
+turn a fixed number of their iterations into trainable network
+layers~\cite{gregor2010,monga2021}.
+
+Our motivation is to understand what happens when a physical channel rule is
+added to such a network. A common rule is that a channel made from a small
+number of propagation paths should have low-rank Hankel structure. If a network
+with this rule performs better than the same network without it, the gain may
+be credited to the rule. However, the comparison can also depend on the
+training loss. When errors from a wide SNR range are averaged, large low-SNR
+errors can control the update, while the smaller high-SNR errors have less
+influence. This problem has been reported in learned communication systems and
+channel estimation~\cite{wiesmayr2023bler,gao2021,jameel2024ofdm}. A structural
+step that mainly helps at high SNR may then appear more valuable because that
+region received less attention during training. We therefore ask a simple
+question: does the measured structural gain remain the same when the training
+design changes?
+
+This paper makes three contributions. First, we give a control for testing the
+credit assigned to a structural step: train the same structured and
+unstructured networks under more than one reasonable SNR distribution or loss,
+while keeping the architecture, data budget, initialization, and test set
+fixed. Second, we apply this control to a Hankel-structured unrolled estimator
+for a magnitude-only Rydberg receiver. The measured gain changes strongly when
+we use focused training or a balanced loss, so the usual comparison is not
+independent of the training design. Third, we examine every SNR region and two
+ways of pooling the errors. The structural step hurts at low SNR and helps at
+high SNR, which means that one average can hide the trade or even change its
+reported sign. Our contribution is therefore an evaluation method and a case
+study of attribution; it is not a new Rydberg receiver or a new unrolled
+architecture.
+
+\section{System Model and Estimator}
+
+\subsection{The Measurement}
+
+We consider an uplink in which $K$ users send signals to one Rydberg atomic
+receiver. Each user has one antenna. The receiver has $N$ vapour cells arranged
+in a uniform linear array. A vapour cell contains atoms that are excited to
+Rydberg states by lasers. The incoming radio-frequency field changes the
+optical response of the atoms, and a photodetector measures that change. In the
+architecture considered here, this readout gives the magnitude of the total
+field but not its complex phase~\cite{cui2025}.
+
+We model the channel from each user as a sum of a few propagation paths. A path
+can be a direct signal or a signal that reaches the receiver after reflecting
+from the environment. For user $k$, the channel at receive element $n$ is
+\begin{equation}
+g_k[n]=\sum_{\ell=1}^{L_k}\alpha_{\ell,k}e^{-j(n-1)\psi_{\ell,k}},\qquad
+\psi_{\ell,k}=\pi\sin\theta_{\ell,k},
+\label{eq:chan}
+\end{equation}
+where $L_k$ is the number of paths, $\alpha_{\ell,k}$ is the complex gain of
+path $\ell$, and $\theta_{\ell,k}$ is its arrival angle. We select $L_k$
+between 3 and 7, following~\cite{xu2025}. The gains are scaled so that adding
+more paths changes the channel complexity but not its total received power.
+
+The exponential term describes the phase pattern across the array. With
+half-wavelength element spacing, one path produces the sequence
+\begin{equation}
+1,\quad e^{-j\psi},\quad e^{-j2\psi},\quad\ldots,\quad
+e^{-j(N-1)\psi}.
+\end{equation}
+The path gain sets the strength and starting phase of this sequence. The
+receiver sees the sum of the sequences from all paths. We collect the $N$
+channel values for user $k$ in a vector $\bg_k$, and collect all user channels
+in
+\begin{equation}
+\bG=\begin{bmatrix}\bg_1&\bg_2&\cdots&\bg_K\end{bmatrix}
+\in\mathbb{C}^{N\times K}.
+\end{equation}
+
+To estimate the channel, the users send $P$ known pilot symbols. They are
+stored in $\bS\in\mathbb{C}^{K\times P}$. If the complete complex field were
+available, the user contribution would be $\bG\bS$. The receiver also applies a
+known reference field $\bB\in\mathbb{C}^{N\times P}$. This reference is
+important because the magnitude of an unknown signal alone does not reveal its
+phase. When the unknown signal is added to a known reference, their relative
+phase changes the measured magnitude and gives the estimator information about
+the missing phase.
+
+Including noise, the complex field before the magnitude measurement is
+\begin{equation}
+\bG\bS+\bB+\bW,
+\end{equation}
+where $\bW_{np}\sim\CN(0,\sigma^2)$ is complex Gaussian noise. The observed
+data are
+\begin{equation}
+\bZ=\left|\bG\bS+\bB+\bW\right|,
+\label{eq:obs}
+\end{equation}
+where the magnitude is taken element by element. The pilots $\bS$, reference
+$\bB$, and measurements $\bZ$ are known. The complex channel $\bG$ is unknown.
+The estimation problem is to recover $\bG$ without directly observing the
+phase of the received field.
+
+This scope does not include every Rydberg receiver. A superheterodyne Rydberg
+receiver can recover both amplitude and phase~\cite{jing2020}, so the missing
+phase problem considered here does not apply to that readout. The mathematical
+model also applies to another array receiver if it measures the same
+magnitude-only quantity; the atomic hardware is the motivating example.
+
+\subsection{The Unrolled Estimator}
+
+The classical baseline is the expectation--maximization Gerchberg--Saxton
+iteration (EM-GS) of Cui \emph{et al.}~\cite[Alg.~2]{cui2025}, which adapts the
+classical Gerchberg--Saxton scheme~\cite{gerchberg1972} to this receiver. Our
+estimator uses the URformer design of~\cite{xiao2026} as its starting point. It
+replaces $T=10$ iterations of EM-GS with $10$ learned layers. Each layer
+performs a data-consistency step, then a learned filter, then a Transformer
+block acting across users. We adapt the network to our geometric ULA channel
+model and training setup; this is therefore not a reproduction of the
+simulations in~\cite{xiao2026}. The architecture itself is not the contribution
+of this paper. It is the object on which we test attribution.
+
+In plain terms, the data-consistency step keeps the estimate tied to the
+measured magnitudes, the learned filter adjusts the classical update, and the
+Transformer lets the user-channel estimates share information. Repeating this
+sequence ten times gives the network ten chances to refine the channel.
+
+\subsection{The Structural Step Being Tested}
+\label{sec:model}
+
+The constraint we evaluate is a single denoising step applied to the channel
+estimate inside every layer. A channel made from only a few plane waves has
+repeated structure across neighbouring array elements. When overlapping pieces
+of such a channel are arranged as a Hankel matrix, that matrix has low rank in
+the ideal noise-free model. The denoising step keeps only the seven strongest
+directions in that matrix. It is important to define the operation exactly,
+because it is the thing being measured.
+
+Let $\Hank$ be the map that takes a vector $\bg\in\mathbb{C}^N$ and writes its
+sliding windows as an $(N-p)\times(p+1)$ Hankel matrix, with
+$p=\lceil N/2\rceil-1$. Let $\Hank^{\dagger}$ average the antidiagonals, which
+converts such a matrix back into a vector. Let $\Pi_r$ keep only the $r$
+largest singular values. The structured network replaces each column $\bg_k$ of
+the estimate by
+\begin{equation}
+\bg_k\leftarrow\Hank^{\dagger}\Pi_r\Hank\,\bg_k,\qquad r=7.
+\label{eq:cadzow}
+\end{equation}
+
+Four properties of this step matter, and each is easy to overstate.
+
+\textbf{It is a denoising step, not a projection.} Reducing the rank generally
+destroys the Hankel pattern, and averaging the antidiagonals to restore that
+pattern generally raises the rank again. One pass therefore does not land on
+the set of matrices that are both Hankel and low rank. Applying it twice also
+changes the answer a second time, so it is not idempotent, which a projection
+must be.
+
+\textbf{It is applied every time.} There is no gate and no rank selection. Every
+layer applies \eqref{eq:cadzow} on every trial. Nothing in this paper tests a
+structural estimator that decides when to apply itself, which is a different
+method.
+
+\textbf{Its gradient is approximated.} In the forward direction the network
+computes \eqref{eq:cadzow} exactly. In the backward direction it treats the
+step as if it were the identity. Derivatives of the truncated SVD are undefined
+when singular values are repeated and can be numerically unstable when two
+singular values are close. Removing the step from the graph entirely would
+instead cut the gradient path to all earlier layers. We therefore use a
+straight-through approximation: the forward pass uses the structural step and
+the backward pass uses the identity. This is a design choice and is part of the
+method being tested.
+
+\textbf{The two networks are otherwise identical.} Both have $1{,}586{,}900$
+parameters, the same number of layers, the same optimizer and schedule, the
+same data order, the same initialization and the same random seed. The step in
+\eqref{eq:cadzow} adds no trainable parameters. We write
+\begin{equation}
+\Delta_H=\mathrm{NMSE}_{\mathrm{no\ structure}}-\mathrm{NMSE}_{\mathrm{structure}},
+\end{equation}
+so a positive $\Delta_H$ means the structural step helps.
+
+\section{The Training Problem and the Control}
+\label{sec:protocol}
+
+\subsection{Where the Gradient Goes}
+
+First, what the network is actually asked to do. For one training sample, the
+error is measured as a fraction of the channel's own size,
+\begin{equation}
+\frac{\|\hat\bG-\bG\|_F^2}{\|\bG\|_F^2},
+\label{eq:loss}
+\end{equation}
+where $\hat\bG$ is the estimate and $\bG$ the true channel. Dividing by
+$\|\bG\|_F^2$ makes the number comparable across channels of different
+strengths. Training takes a batch of samples drawn from the whole SNR range,
+averages \eqref{eq:loss} over them, and adjusts the network's parameters so
+that this average goes down.
+
+A small example explains why the SNR range matters. Suppose one noisy sample
+has an error of $2$ and one clean sample has an error of $0.02$. Their average
+is $1.01$. If training cuts the clean error in half, the average changes only
+to $1.005$. If it cuts the noisy error in half, the average changes to $0.51$.
+Training therefore receives a much stronger reward for improving the noisy
+sample. The clean sample may matter just as much in the application, but its
+small error has less influence on the average. We measured how uneven this
+influence is in our network.
+
+The quantity to measure is where the training effort goes. Training moves the
+parameters in the direction given by the gradient of the loss, so the size of
+the gradient produced by a group of samples says how much those samples are
+steering the network. We therefore split the SNR range into bins, compute the
+gradient from the samples of one bin alone, and ask what fraction of the total
+gradient size that bin accounts for. Writing $g_b$ for the gradient computed on
+bin $b$, the \emph{gradient share} of that bin is
+\begin{equation}
+q_b=\frac{\|g_b\|}{\sum_c\|g_c\|}.
+\end{equation}
+If every bin steered the network equally, each $q_b$ would be the same. We
+measure it over $24$ batches per bin, at the selected checkpoint, using all
+trainable parameters.
+
+Two cautions about this quantity are worth stating before we use it. First,
+adding up the sizes of the per-bin gradients is not the same as measuring the
+size of their sum, because gradients pointing in different directions partly
+cancel: $\sum_b\|g_b\|$ is not $\|\sum_b g_b\|$. So $q_b$ is a normalized share
+of gradient sizes, not a fraction of the total gradient. Second, an equal share
+across bins is a reference we chose. Nothing says an optimal solution must
+divide its effort equally.
+
+Measured on our estimator, $89.7\%$ of the gradient comes from trials below
+$5$~dB, and the per-bin share spans a factor of $30.0$ across the range.
+
+This raises a concern: the high-SNR region may be receiving too little of the
+training effort, so any mechanism that improves high-SNR behaviour can look as
+though it added information. \textbf{A skewed share does not prove this by
+itself.} A small gradient can also mean a region that is already fitted well.
+The share is a reason to check, not a verdict, and we treat it that way
+throughout.
+
+\subsection{The Control}
+
+We propose the following control, which is cheap, and which we recommend be run
+before a structural constraint is credited.
+
+\begin{enumerate}
+\item Measure the per-bin gradient share of the training loss.
+\item Retrain \emph{both} the structured and the unstructured network after
+giving the high-SNR region more influence, while matching the data budget,
+schedule, seed and initialization.
+\item Measure the difference between them again.
+\end{enumerate}
+
+We reduce the low-SNR dominance in two different ways, because one intervention
+alone could have introduced its own side effect.
+
+The first way is \emph{focused training}. We retrain both networks using only
+channels with SNR between 5 and 20~dB. The high-SNR region now receives all of
+the training effort rather than a small part of it.
+
+The second way is a \emph{balanced loss}. We keep the full SNR range and
+instead weight each sample by a fixed factor $w(b)=c/m(b)$, where $m(b)$ is the
+mean per-sample normalized error in bin $b$, measured once before training, and
+$c$ is chosen so the weights have an average of one. A bin whose errors are
+large is therefore counted less, by exactly the factor by which its errors are
+large.
+
+This is an adaptation of the remedy in~\cite{wiesmayr2023bler}, and the
+differences are worth stating exactly. Their weights are recomputed after every
+epoch from the inverse of the accumulated losses, with a stability constant and
+a normalization at the centre of their SNR grid. Ours are computed once, before
+training starts, and never change. They also note at the end of their Section~4
+that one could instead deweight using the loss of a fixed baseline, such as a
+classical system, rather than the adaptive scheme they implement --- so a
+fixed-weight variant is raised there, though not implemented. Ours is fixed in
+that sense, with one further difference: the weights come from the network's
+own error measured before training, not from a separate classical baseline.
+
+The two interventions share no machinery. One changes which channels the
+network sees; the other changes how much each channel counts, on an unchanged
+training set. They are not completely independent, however: both increase the
+relative weight of the high-SNR region, which is where the comparison is made.
+
+\section{Numerical Results}
+
+\subsection{Experimental Setup}
+
+Unless stated otherwise we use $N=32$ array elements, $K=3$ users, $P=20$
+pilots, a reference-to-signal ratio of 10~dB, and 80{,}000 training samples
+over 13 epochs. Test results use 2{,}000 paired trials: both networks see
+exactly the same channels, pilots, reference field and noise in each trial.
+
+All models had a budget of 13 epochs. We selected the earliest checkpoint whose
+validation score lay within one standard error of the best score. The selected
+epochs ranged from 6 to 9, so 13 epochs is a training budget rather than a claim
+of convergence. Exact per-run selections accompany the results.
+
+We committed dated records containing predictions, failure thresholds and
+scoring rules before each valid-arm batch. Most are prospective registrations.
+The balanced-structural and log-loss batches are \emph{re-registrations}:
+related results from invalid random-initialization arms were already known when
+those records were written. We disclose that prior information and treat these
+tests as weaker than blind prospective tests.
+
+We repeat the central structural and loss comparisons with three random
+training seeds. A separate pilot-count study uses one training seed and is
+labelled separately. We use two different kinds of uncertainty and keep them
+apart. A
+\emph{test-set} interval describes variation across the 2{,}000 trials with the
+networks held fixed. A \emph{seed} interval describes variation across the
+three training runs. Bootstrapping the test set does not create more training
+runs, so the two cannot substitute for each other. Seed intervals are two-sided
+$95\%$ Student-$t$ intervals on two degrees of freedom; with three runs, the
+normality they assume cannot itself be checked.
+
+\subsection{Where the Gain Over EM-GS Comes From}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.94\columnwidth]{fig/fig1_attribution.pdf}
+\caption{Where the unrolled estimator's gain over EM-GS comes from, at 80{,}000
+training samples. The remainder is the gap to the genie-aided least-squares
+reference, which is a reference and not a bound.}
+\label{fig:attr}
+\end{figure}
+
+Before studying the structural step, we ask where the unrolled estimator's
+advantage over classical EM-GS comes from. Fig.~\ref{fig:attr} separates it.
+
+Of the $3.345$~dB total improvement, the learned per-layer filter, which has
+$980$ parameters, contributes $0.147$~dB. The attention block contributes the
+remaining $3.198$~dB. The filter's contribution does not grow with more data;
+it falls slightly, from $0.193$ to $0.147$~dB as the training set grows from
+20{,}000 to 80{,}000 samples.
+
+This is one ablation path and not a unique division of the credit. Components
+can interact, and a different order of removal can give a different split. We
+therefore say that most of the gain along this sequence comes from the
+attention block, and not that the attention block is responsible for $96\%$ of
+the improvement.
+
+Unrolling also does real work on its own. Against a control that applies one
+Transformer block to a converged EM-GS estimate instead of unrolling, the
+unrolled estimator gains $0.920$~dB, with a test-set interval of
+$[+0.888,+0.988]$, winning on $86.5\%$ of trials.
+
+\subsection{Rebalancing the Loss}
+
+The strong SNR dependence is a property of the loss, so we change the way its
+terms are weighted. The general remedy is already known~\cite{wiesmayr2023bler};
+this subsection reports what our fixed-weight version does in this setting.
+
+The weighting makes the measured shares much less uneven. Their span falls from
+a factor of $30.0$ to $1.9$, and the share below $5$~dB falls from $0.897$ to
+$0.427$. An equal-share reference would be $0.5$, although equal shares are not
+known to be optimal.
+
+Against identically trained unbalanced networks, balancing gains $+1.902$,
+$+2.242$ and $+2.369$~dB above $5$~dB on the three seeds, a mean of
+$\mathbf{+2.171}$~dB. The standard deviation over seeds is $0.241$~dB, and the
+seed interval is $[+1.572,+2.771]$~dB, which excludes zero.
+
+We had predicted, in advance, a low-SNR \emph{cost} of $-0.10$ to $-0.40$~dB,
+reasoning that the lowest bin's weight falls about eighteenfold. There was no
+cost.
+
+\subsection{Every Bin and Every Seed}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.94\columnwidth]{fig/fig5_allcells.pdf}
+\caption{Every bin, every seed. The gain from balancing the loss, with test-set
+intervals, for each of three training seeds. All eighteen are positive,
+including the two lowest bins, whose weights the balancing divides by about
+$18$ and $9$.}
+\label{fig:allcells}
+\end{figure}
+
+The obvious objection to a reweighting is that it simply moves accuracy from
+one region to another: whatever the high-SNR bins gain, the down-weighted
+low-SNR bins must have paid. That is what one would expect, and it is what the
+published work on this remedy reports. Here it did not happen, and the check is
+exhaustive rather than pooled.
+
+Fig.~\ref{fig:allcells} plots every SNR bin for every seed. All eighteen
+bin-by-seed point estimates favour the balanced loss, and seventeen of them
+have a test-set interval that excludes zero. The single exception is seed~1's
+$[-5,0)$~dB bin at $+0.044$~dB. The three-seed means rise from $+0.052$~dB in
+$[-10,-5)$ to $+3.120$~dB in $[15,20)$.
+
+The two lowest bins are the ones that matter for the objection, because the
+weighting divides their contribution by about $18$ and $9$. \textbf{They
+improve anyway.}
+
+\textbf{This differs from what the prior work reports.} Wiesmayr \emph{et
+al.}~\cite{wiesmayr2023bler} do not report improvement in the regime their
+deweighting penalises; where they examine it, they report the trade. In their
+narrow-range experiment, deweighted training holds a small advantage at high
+SNR while naive training keeps an even smaller advantage at the low end of the
+waterfall, and their replication on a simpler system repeats the pattern:
+training naively across the range is worst at high SNR and best at low SNR.
+Their headline wide-range result is a gain at a high-SNR operating point, and
+no per-bin low-SNR improvement is claimed. Our measurement shows improvement
+everywhere, including the two most heavily penalised bins.
+
+This is not a direct disagreement with that work. They measure bit and block
+error rate in a coded MIMO-OFDM system, while we measure normalized channel
+error. Their weights are also updated after every epoch, whereas ours are fixed
+before training. Even the reported gains use different metrics. The useful
+comparison is therefore qualitative: both studies change which SNR regions
+influence training, but the low-SNR outcome is different in our estimator.
+
+A reading of why our bins improve, offered as a hypothesis and not as a result:
+under the per-sample loss the low-SNR tail may dominate so strongly that the
+network is underfitted \emph{everywhere}, in which case rebalancing stops
+wasting capacity rather than moving it. We have not tested that, and the
+measurement should not be read together with the explanation. Note also that
+these are eighteen individual intervals, not a simultaneous statement about all
+of them at once, and that a positive median in a bin does not guarantee a
+smaller expected squared error there.
+
+\subsection{The Structural Gain Under Three Training Designs}
+\label{sec:prior}
+
+\begin{table}[!t]
+\caption{The structural gain $\Delta_H$ above $5$~dB under three training
+designs, three seeds each. Positive means the structural step helps. Intervals
+are over training seeds, not over the test set.}
+\label{tab:designs}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Training design & $\Delta_H$ (dB) & SD over seeds & $95\%$ seed interval \\
+\midrule
+Conventional loss & $\mathbf{+1.286}$ & $0.072$ & $[+1.107,+1.465]$ \\
+Focused $[5,20]$ & $+0.020$ & $0.083$ & $[-0.187,+0.226]$ \\
+Balanced loss & $-0.177$ & $0.150$ & $[-0.549,+0.196]$ \\
+\midrule
+\multicolumn{4}{l}{\emph{Paired change from conventional training}}\\
+Focused $-$ conventional & $\mathbf{-1.267}$ & $0.124$ & $[-1.574,-0.959]$ \\
+Balanced $-$ conventional & $\mathbf{-1.463}$ & $0.179$ & $[-1.908,-1.018]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We now apply the control. Table~\ref{tab:designs} is the central measurement of
+this paper. The structural step, architecture, sample budget, seed mapping,
+pilot count and test set are fixed across its three rows. We change either the
+training SNR distribution or the loss weights, and both changes give the
+high-SNR region more influence.
+
+Read one row at a time, the three designs give a clearly positive value, a
+value near zero, and a negative value.
+
+Read as \emph{paired differences}, the result is much sharper. The three
+designs use the same three seeds, so we can subtract seed by seed rather than
+comparing three separate averages. Doing that, the change from conventional
+training is $-1.267$~dB for focused retraining and $-1.463$~dB for the balanced
+loss. Both intervals exclude zero, with $p=0.003$ and $p=0.005$ from a paired
+$t$-test on two degrees of freedom. With only three pairs, these tests depend on
+a normality assumption that cannot be checked, so the effect sizes and
+intervals are the primary result.
+
+\textbf{The change is what this experiment establishes. The endpoints are
+not.} On three seeds, the focused and balanced values are each consistent with
+zero, as their intervals in Table~\ref{tab:designs} show. We therefore do not
+claim that the structural gain is absent under focused training, nor that it is
+reliably negative under the balanced loss. What the paired comparison does
+support, strongly, is that the measured gain moves by more than a decibel when
+only the training design changes.
+
+It is worth being clear about what this does and does not mean for the
+structural step. A constraint can give a real improvement at a fixed training
+budget, through easier optimization or through regularization, even if that
+improvement disappears when the training is changed. That is still useful. The
+distinction is between a benefit that depends on the training design and an
+advantage that does not, and this experiment separates the two rather than
+denying the first.
+
+One further design is absent by construction. We did not measure $\Delta_H$
+under a loss that takes the per-sample error in decibels before averaging,
+because doing so would need a structured network trained with that loss and we
+did not train one. Three designs are reported here, not four.
+
+\subsection{A Single Number Hides a Sign Change}
+
+\begin{table}[!t]
+\caption{Per-bin structural gain $\Delta_H$, three-seed mean, under all three
+training designs. A dash means the design never saw that bin. All eighteen
+underlying cells of the conventional design --- three seeds by six bins --- have
+a test-set interval excluding zero.}
+\label{tab:signs}
+\centering
+\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+SNR bin (dB) & Conventional & Focused & Balanced \\
+\midrule
+% src: conventional reports/p19/p29_score.json, focused reports/p17/p28_score.json,
+% balanced reports/p20/p30_score.json three-seed mean of per_seed.seed{1,2,3}.per_bin_db,
+% cross-checked against reports/p20/PART_B_C3.md table B3.4.
+$[-10,-5)$ & $-0.120$ & --- & $-0.233$ \\
+$[-5,0)$ & $-0.400$ & --- & $-0.703$ \\
+$[0,5)$ & $-0.293$ & --- & $-0.944$ \\
+$[5,10)$ & $+0.457$ & $-0.173$ & $-0.692$ \\
+$[10,15)$ & $+1.403$ & $+0.067$ & $-0.241$ \\
+$[15,20)$ & $+2.290$ & $+0.259$ & $+0.567$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Reported as one number, $\Delta_H$ is a weighted average of two opposite
+effects. Table~\ref{tab:signs} shows the per-bin values.
+
+The structural step \emph{costs} accuracy at low SNR and \emph{buys} it at high
+SNR. The sign changes exactly once.
+
+Two things follow, and they behave differently.
+
+\textbf{The ordering repeats; the crossing point does not.} On every arm we
+have measured, every negative bin comes before every positive bin. On all three
+conventional seeds the sequence is exactly $-,-,-,+,+,+$, and all eighteen
+intervals exclude zero. But the bin at which the sign turns moves by up to two
+positions between training designs. The ordering is the property that survives;
+the crossing SNR is not, and neither is any single number that depends on where
+it falls.
+
+\textbf{The size falls under matched training, but the shape does not.}
+Comparing the focused column against the conventional one, the two highest bins
+shrink by factors of about $21$ and $9$, while the $[5,10)$ bin changes sign
+rather than shrinking, from $+0.457$ to $-0.173$~dB. The balanced column is the
+same story carried further: only the highest bin stays positive, and it is down
+from $+2.290$ to $+0.567$~dB. In both corrected designs the top of the range
+keeps a positive gain and the rest of the range does not.
+
+\subsection{How the Average is Taken Decides the Sign}
+
+Because the per-bin contributions have opposite signs, the number one reports
+depends on the window the average is taken over. This includes which bins are
+inside it and how the trials are combined within it.
+
+There are two natural ways to combine trials. The \emph{paired median} takes
+the improvement in each trial and reports the middle value, so every trial
+counts equally. The \emph{ratio of sums} adds up the squared errors of both
+methods and compares the totals, so a trial with a large error counts more.
+Across three seeds of each design:
+
+\begin{itemize}
+\item conventional training, restricted to SNR~$\ge5$: $+1.209$, $+1.351$,
+$+1.298$~dB by paired median; $+0.723$, $+0.856$, $+0.901$~dB by ratio of sums.
+Positive under both.
+\item conventional training, over the whole range: $+0.129$, $+0.225$,
+$+0.196$~dB by median; $-0.214$, $-0.146$, $-0.141$~dB by ratio of sums. The
+two \emph{disagree in sign}.
+\item focused training, SNR~$\ge5$: $+0.078$, $+0.057$, $-0.076$~dB by median;
+$-0.059$, $-0.077$, $-0.234$~dB by ratio of sums.
+\end{itemize}
+
+\textbf{The reason is measurable, and we measured it.} Sorting the trials by
+the error of the unstructured network, the worst two deciles carry $51.2\%$ of
+the total squared error and contribute $-0.134$~dB, while the remaining eight
+deciles contribute almost nothing. That is not a separate effect of trial
+difficulty: within a single SNR bin, the rank correlation between the baseline
+error and $\Delta_H$ is $-0.009$, $-0.046$ and $+0.147$, against $-0.161$
+overall and $+0.198$ against SNR itself. In other words, the sum of squared
+errors is dominated by low-SNR trials, which is exactly where
+Table~\ref{tab:signs} says the structural step costs accuracy.
+
+\textbf{It is not the mechanism that produces the same symptom in the classical
+estimator.} There, a selection rule declines to act on most trials, which pins
+the median at zero. The unrolled network has no such rule: the step is applied
+unconditionally, and it moves the estimate on every one of the $10$ layers of
+every one of $2{,}000$ trials on every seed, with no trial anywhere near
+inactive.
+
+\subsection{A Simpler Loss, With No Resolved Difference}
+\label{sec:logloss}
+
+Per-bin reweighting needs bin edges, a measurement pass before training to
+estimate the weights, and a choice of binning. Taking the per-sample error in
+decibels before averaging needs none of these, because the logarithm divides
+out the scale exactly, per sample. It is the obvious simplification, so we
+tested it on three seeds.
+
+Against the reweighted network it gains $+0.121$~dB above $5$~dB, with a
+standard deviation over seeds of $0.131$ and a seed interval of
+$[-0.204,+0.446]$~dB. That interval lies inside the $\pm0.50$~dB equivalence
+margin in the re-registration for these runs, so the registered practical-
+equivalence rule is met under the same $t$-model assumptions. Stated without
+reference to that margin, \textbf{the
+three-seed comparison simply does not resolve a difference.} Against the
+conventional loss, both fixes gain about the same: $+2.290$~dB for the log
+loss.
+
+The log loss is not better balanced, either, and here our registered prediction
+was wrong in the direction of the error. We had predicted that the log loss
+would over-correct \emph{less} than per-bin reweighting. It over-corrects more:
+its realized share of gradient below $5$~dB is $0.317$ to $0.329$ against an
+equal-share reference of $0.5$, where per-bin reweighting reaches $0.427$, and
+its span is $3.6$ against $1.9$. Dividing out the scale exactly does not
+equalize the gradient, because the derivative of a logarithm is itself
+inversely proportional to the error.
+
+\textbf{This also limits our own diagnostic.} The same log-trained networks,
+scored under the conventional loss, put $0.906$ to $0.911$ of the gradient
+below $5$~dB with a span above $40$. These networks perform well and are not
+undertrained in any way we can detect. A skewed gradient share therefore cannot
+certify that training was inadequate. The first step of our control measures
+the share, but this experiment shows that the measurement is only a reason to
+check the training design. It is not a test that gives a final answer.
+
+\subsection{Pilot Efficiency is not Pilot-Count Generalization}
+
+This subsection is a single-training-seed pilot study. A pilot-count curve for a
+trained estimator can mean two different things. It
+can be one model trained at some $P_0$ and evaluated at each $P$, which
+measures generalization. Or it can be a separate model trained at each $P$,
+which measures efficiency. These are not close.
+
+Trained at $P=10$, the estimator beats the $P=20$ model evaluated there by
+$+2.231$~dB pooled, with every bin's interval excluding zero. At $P=35$ the
+corresponding margin is $+0.635$~dB, so the model generalizes upward in pilot
+count much better than downward.
+
+At $5$~dB the matched-trained estimator reaches $-7.52$~dB at $P=10$, within
+$0.47$~dB of the genie-aided reference, while the $P=20$ model evaluated there
+is $2.60$~dB short of it. The $P=20$ model is also no better at $P=25$
+($-11.13$~dB) than at $P=20$ ($-11.27$~dB). That difference is $0.14$~dB and we
+report it without paired uncertainty, so it shows the absence of the expected
+improvement rather than established harm from extra measurements.
+
+This matters for how such curves are reported. The pilot sweep
+of~\cite{xiao2026} does not state whether the networks were retrained per pilot
+count. We report that as a fact about what the paper specifies, and as
+motivation for stating the distinction, not as a criticism of that work, whose
+convention is the ordinary one and which our own earlier curves shared.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.94\columnwidth]{fig/fig4_pilots_three_way.pdf}
+\caption{Pilot efficiency against pilot-count generalization at $5$~dB, on
+identical realizations and one training seed. The dashed diamonds are separate
+networks trained at each $P$; the solid curve is one network trained at
+$P=20$.}
+\label{fig:pilots}
+\end{figure}
+
+\section{Limitations and Conclusion}
+
+A training loss averaged over a wide SNR range is dominated by its low-SNR
+tail~\cite{wiesmayr2023bler}. In our setting $89.7\%$ of the measured gradient
+falls below $5$~dB. The consequence we draw is about evidence rather than about
+performance: a mechanism that improves high-SNR behaviour can appear to add
+information it need not have supplied, so an uncontrolled comparison does not
+establish that a structural constraint supplied it.
+
+Applied to our own Hankel-structured estimator, the control moves a $+1.286$~dB
+advantage by $-1.27$~dB under focused retraining and by $-1.46$~dB under a
+balanced loss, measured as paired per-seed differences with intervals
+excluding zero. The architecture, sample budget, seed mapping and evaluation
+set are fixed; the training distribution or loss weighting changes. The
+endpoints themselves are not separated from zero on three seeds, and we do not
+claim them as absent or negative.
+
+Two properties survive that a single number does not report: a per-bin sign
+pattern that repeats across training designs and seeds while its crossing point
+does not, and a dependence of the reported sign on how the average is taken.
+Correcting the loss is an adaptation of a published remedy and is worth
+$+2.171$~dB across three seeds here, improving all eighteen bin-by-seed point
+estimates. A log-domain loss that needs no bin edges gives no resolved
+difference from it.
+
+\textbf{Limitations.} All results are simulation only, with no measured
+hardware and no recorded channel data. They cover the geometric ULA model of
+\eqref{eq:chan} at $N=32$, $K=3$, one data budget and the pilot counts tested.
+
+They also cover one architecture. Everything here is measured on a single
+unrolled network, so we cannot separate what is a property of training design
+in general from what is a property of this network in particular. There is a
+clear way to fix that, and it is not ours: Wiesmayr \emph{et
+al.}~\cite{wiesmayr2023bler} repeat their whole experiment on a second, simpler
+system precisely to show that the effect is not an artifact of one
+architecture. Repeating our control on a second estimator is what the
+corresponding check would look like here, and we have not done it.
+
+Three seeds is few. The paired analysis makes three go further than three
+separate estimates would, but it does not make three many, and every interval
+over seeds in this paper rests on two degrees of freedom.
+
+We have not shown that the networks trained with the conventional loss were
+converged. Thirteen epochs with early stopping is a fixed budget, not a proof
+of adequacy. If longer training on the conventional objective removed the
+contrast, that would support an undertraining explanation; if it did not, the
+result would be about the choice of objective instead. We have not run that
+experiment, and the two readings are currently not separated.
+
+The two interventions are also not fully independent. Both raise the relative
+weight of the high-SNR region where the comparison is made, so their agreement
+establishes that the measured gain depends on the training design. It does not
+identify which of undertraining, objective alignment or sample allocation is
+responsible.
+
+Finally, the result is scoped to the structural step defined in
+Section~\ref{sec:model}: a fixed rank, applied at every layer on every trial,
+with no rule that decides whether to apply it. This is deliberately not the
+same operator as the one in the classical estimator that motivated this work,
+which chooses its rank from held-out pilots and can decline to constrain at
+all. A structural estimator that decides when to act is a different method, and
+nothing measured here applies to it.
+
+\subsection*{Data and Registration Records}
+
+The accompanying repository labels each record as a prospective registration
+or a re-registration and preserves the information available when it was
+written. In particular, the balanced-structural record was written after an
+invalid arm had produced $+0.174$~dB, and the log-loss record was written after
+an invalid arm had produced $+0.343$~dB for log minus balanced. These were not
+blind predictions. The scoring scripts and per-run files accompany the paper.
+Failed predictions are retained, including the predicted low-SNR cost of
+balancing and the prediction that the log loss would correct the gradient share
+less than per-bin reweighting.
+
+\begin{thebibliography}{99}
+
+\bibitem{gregor2010} K.~Gregor and Y.~LeCun, ``Learning fast approximations of
+sparse coding,'' in \emph{Proc. Int. Conf. Mach. Learn. (ICML)}, 2010,
+pp.~399--406.
+
+\bibitem{monga2021} V.~Monga, Y.~Li, and Y.~C.~Eldar, ``Algorithm unrolling:
+interpretable, efficient deep learning for signal and image processing,''
+\emph{IEEE Signal Process. Mag.}, vol.~38, no.~2, pp.~18--44, 2021.
+
+\bibitem{xiao2026} J.~Xiao, J.~Wang, M.~Zeng, H.~Xu, X.~Li, and
+A.~Nallanathan, ``Channel estimation for Rydberg atomic quantum receivers:
+unrolled phase retrieval from holographic snapshots,'' \emph{IEEE Signal
+Process. Lett.}, vol.~33, pp.~1696--1700, 2026.
+
+\bibitem{cui2025} M.~Cui, Q.~Zeng, and K.~Huang, ``Towards atomic MIMO
+receivers,'' \emph{IEEE J. Sel. Areas Commun.}, vol.~43, no.~3, pp.~659--673,
+2025.
+
+\bibitem{wiesmayr2023bler} R.~Wiesmayr, G.~Marti, C.~Dick, H.~Song, and
+C.~Studer, ``Bit error and block error rate training for ML-assisted
+communication,'' in \emph{Proc. IEEE Int. Conf. Acoust., Speech Signal Process.
+(ICASSP)}, 2023, pp.~1--5.
+
+\bibitem{gao2021} J.~Gao, M.~Hu, C.~Zhong, G.~Y.~Li, and Z.~Zhang, ``An
+attention-aided deep learning framework for massive MIMO channel estimation,''
+\emph{IEEE Trans. Wireless Commun.}, vol.~21, no.~3, pp.~1823--1835, Mar.~2022.
+
+\bibitem{jameel2024ofdm} A.~S.~M.~M.~Jameel, A.~Malhotra, A.~El~Gamal, and
+S.~Hamidi-Rad, ``Deep OFDM channel estimation: Capturing frequency
+recurrence,'' \emph{IEEE Commun. Lett.}, vol.~28, no.~3, pp.~562--566,
+Mar.~2024.
+
+\bibitem{xu2025} B.~Xu, J.~Zhang, Z.~Chen, B.~Cheng, Z.~Liu, Y.-C.~Wu, and
+B.~Ai, ``Channel estimation for Rydberg atomic receivers,'' \emph{IEEE Wireless
+Commun. Lett.}, vol.~14, no.~9, pp.~2957--2961, 2025.
+
+\bibitem{gerchberg1972} R.~W.~Gerchberg and W.~O.~Saxton, ``A practical
+algorithm for the determination of phase from image and diffraction plane
+pictures,'' \emph{Optik}, vol.~35, pp.~237--246, 1972.
+
+\bibitem{jing2020} M.~Jing, Y.~Hu, J.~Ma, H.~Zhang, L.~Zhang, L.~Xiao, and
+S.~Jia, ``Atomic superheterodyne receiver based on microwave-dressed Rydberg
+spectroscopy,'' \emph{Nature Phys.}, vol.~16, no.~9, pp.~911--915, Sep.~2020.
+
+\end{thebibliography}
+
+\end{document}

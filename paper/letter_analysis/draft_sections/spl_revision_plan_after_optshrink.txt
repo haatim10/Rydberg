@@ -1,0 +1,91 @@
+TASK: Revise my IEEE Signal Processing Letters (SPL) submission on channel estimation for Rydberg atomic receivers. Apply every change below. Do not invent any number: every number must come from a file in the repo (https://github.com/haatim10/Rydberg, branch archive/complete), and you must confirm it there before writing it. If a number cannot be found or does not match, stop and report it instead of guessing.
+
+=== CONTEXT ===
+The letter proposes (1) HS-GS: exact Rician EM update + Hankel rank truncation, with the rank chosen by Rician likelihood on held-out pilots, and (2) a learned receiver: 10 stages of relaxed EM + smooth Hankel singular-value shrinkage σ³/(σ²+τ²). A shared 8-16-2 MLP (178 parameters) sets τ and β per user and per stage; the 10 learned step sizes bring the total to 188. It is trained without channel labels, using the Rician NLL of withheld pilots (30 input + 9 withheld). Setup: N=32, K=3, P=30.
+
+=== CENTRAL CLAIM (frame the whole letter around this; do not claim "most accurate" or "best accuracy per runtime") ===
+"HS-GS uses the few-path structure of the array through a Hankel rank chosen with held-out pilots. The learned receiver uses the same structure but learns from held-out pilots how strongly to filter each user's estimate, without channel labels and without a rank search at test time."
+
+=== STEP 0 COMPLETED — FINAL 30-PILOT OPTSHRINK COMPARISON ===
+Primary source for this rerun: output/optshrink_final30_20261124/RESULTS.txt and summary.json. The other study-specific items below are pending manuscript checks.
+The three frozen models (9101, 9102, 9103) were scored separately on the archived observations. There were 32 channels per condition for 126 primary conditions and 64 further stress channels. The classical results matched the archive.
+The 126 conditions comprise seven SNRs from −10 to 20 dB in steps of 5 dB, three reference strengths (5, 12, 20 dB) and six path regimes (2, 4, 8, 12 or 16 paths per user, or an independent uniform draw from 3 through 7 per user).
+Pool squared errors and channel energies within each condition before converting to dB. Average the condition scores equally. Average the learned scores over the three models. All timing comparisons within this block use mean runtimes from the same single-thread run. In the rank-search variants, one rank is chosen per channel realization using withheld pilots, then the estimate is refit using all 30 pilots.
+
+=== SECTION-BY-SECTION EDITS ===
+
+TITLE / AUTHORS
+- Title: "Label-Free Learned Hankel Filtering for Channel Estimation in Rydberg Atomic Receivers" (or similar). Remove "To be filled" and fill in the author line consistently with the footnote.
+
+ABSTRACT (100-175 words, no abbreviations, present tense)
+- Use "We propose", not "We have proposed". Fix the spacing in "maximisation(EM)".
+- State the problem, HS-GS, the learned receiver, and label-free training.
+- Report the adaptive versus fixed schedule result after checking its separate study. For OptShrink, the final learned receiver lowered mean NMSE by 0.67 dB at about 30% of the tuned baseline’s mean runtime.
+
+I. INTRODUCTION
+- Cite [10] Cadzow where Hankel truncation with anti-diagonal averaging is introduced.
+- Cite [12] NA-ALISTA where a small network predicting thresholds is introduced.
+- Add this paragraph (adapt the wording, keep the facts):
+  "Xiao et al. [4] unroll EM-GS with a learned filter, a stabilising gate and a Transformer correction trained on true channels. Our receiver instead applies Hankel singular-value shrinkage whose strength is set by a 178-parameter network (188 with step sizes, versus about 1.59 M for a Transformer variant), and it is trained only on withheld pilot measurements."
+  Check the 1.59 M figure in results/tcom_review_checks_20261022/RESULTS.txt (1,586,900).
+- End with a 3-item contributions list: (i) HS-GS; (ii) the label-free adaptive Hankel controller; (iii) controlled comparisons (fixed schedule, OptShrink, supervised training, a URformer implementation).
+
+II. SYSTEM MODEL
+- Shrink Fig. 1 to about half its current height.
+- Fix "inofrmation" and "up-link".
+- Add the missing simulation definitions, taken from the code and config (rydberg_sim/, sahure/, tcom_pilot_em_20261018/training_protocol.json): pilot matrix S (distribution or design), reference B structure (amplitude/phase across elements and pilots), SNR definition, the exact meaning of "reference strength relative to one user's power", the path-gain distribution, the angle distribution, and the spectral initialisation (a 2-3 sentence definition).
+- Present these as a compact parameter list or a small table.
+
+III. RENAME "PERFORMANCE ANALYSIS" TO "PROPOSED RECEIVERS"
+- Keep the content of III-A to III-D.
+- Add one sentence explaining why HS-GS uses one rank for all users (the method as evaluated).
+- Fix "componenet", "filter..", "isn't" -> "is not".
+- Say that the 178 network parameters plus 10 step sizes give 188.
+- In (17), use subscripts showing that the loss uses only withheld pilots (S_V, B_V).
+
+IV. CONVERGENCE AND COMPLEXITY
+- Keep (18)-(19) but tighten them. Cite [16] for "every accumulation point is stationary".
+- Shorten the complexity derivation to its essentials and keep (20).
+- Fix "tp check", delete the stray "." at the top of the right column on p. 4, and rewrite "The cost is excluding offline training".
+
+V. NUMERICAL RESULTS
+- Keep Fig. 2. Explain the grey shaded band in the caption.
+- Define NMSE explicitly (per-realization ||G-Ĝ||²_F/||G||²_F, averaged how, then converted to dB how) and state that the dB averaging is over path settings.
+- Fix "edxperiment".
+- Add TABLE I (compact), each block with its own configuration line:
+  | Adaptive vs fixed learned schedule | +1.835 dB, CI [1.81, 1.87] | results/compact_baseline/RESULTS.txt, K=3, trained 21+9, tested 30 |
+  | Adaptive vs NA-ALISTA-style recurrent controller | +1.967 dB | same file |
+  OptShrink block, 126 conditions, 30 input pilots. All values are mean NMSE in dB and mean milliseconds per estimate.
+  | Final learned receiver | -13.87 dB | 3.98 ms |
+  | Tuned OptShrink | -13.20 dB | 13.21 ms |
+  | Rank search, filter at the end | -13.72 dB | 11.58 ms |
+  | Rank search, filter at each update | -14.15 dB | 101.87 ms |
+  The tuned baseline used settings selected offline on validation data. The paired, multiplicity-adjusted 95% interval for the difference against final-only rank search includes zero. Describe their mean accuracy as similar.
+  | Label-free vs supervised, 0/10/20 dB | -4.387/-12.579/-22.021 vs -4.369/-12.535/-20.848 dB | results/matched_supervision_20261023/RESULTS.txt, K=4, P=20 |
+  | Our URformer implementation, label-free, 0/10/20 dB | -3.800/-10.508/-14.464 dB; similar p90 runtime (~4.5-5 ms) | same file |
+  Footnote: "Our URformer implementation does not reproduce the published accuracy; code and settings are available." Show only 0/10/20 dB for the URformer rows, because the low-SNR ranking depends on the checkpoint-selection rule.
+- If reporting the linear per-channel NMSE > 1 threshold, give the measured rates: 5.91% for the learned receiver and 4.07% for tuned OptShrink.
+- Add three sentences:
+  1. Trade-off: Sparse + EM is more accurate at low SNR and in aggregate BER; the learned receiver is more accurate from 10 dB upward, and costs 2.93 ms vs 5.60 ms (p90) at -10 dB. Use the letter's existing numbers; fix 47.6% -> 47.7% if the unrounded values confirm it.
+     Keep these Sparse + EM 90th-percentile timings separate from the mean times reported for the OptShrink run.
+  2. Operating range: the receiver was trained for -10 to 20 dB. Above 20 dB, Hankel filtering degrades accuracy (mean -6.9 dB NMSE vs -65.5 dB for EM100; results/tcom_pilot_em_20261018/RESULTS.txt high_snr rows). Switching to EM100 above a calibrated SNR cutoff recovers 10.4 dB on that range (results/tcom_retrained_bypass_20261018/RESULTS.txt).
+  3. Labels: label-free training matches supervised training (Table I), so the receiver could in principle be fitted to measured pilots where true channels are unavailable.
+
+VI. CONCLUSION
+- For this comparison, the learned receiver came within 0.29 dB of rank-searched OptShrink with filtering at each update and used 3.91% of its mean runtime, without an online rank search.
+- Three sentences consistent with the central claim. It must end on page 4.
+
+REFERENCES
+- Every reference must be cited in the text, in order of first citation. [9]-[16] are currently uncited: cite them where relevant ([13] effective rank at the features, [14]/[15] self-supervision and the Rician loss, [16] convergence) or remove them.
+
+=== GLOBAL RULES ===
+- SPL format: at most 4 pages of technical content; page 5 may contain ONLY references. If the letter is over length, cut in this order: Algorithm 1, the Fig. 1 size, the complexity text.
+- One spelling convention throughout (US English recommended: "maximization", "normalized").
+- Do not pool numbers across studies with different configurations; label each with its setup.
+- Do not change any result file. New outputs go to new directories only.
+
+=== DELIVERABLES ===
+1. The revised .tex file, and a compiled PDF showing the page count.
+2. The Step 0 output directory with its RESULTS file.
+3. A short change log: each edit, and for every number in the letter, the source file it came from.
+4. A list of anything you could not verify or complete.

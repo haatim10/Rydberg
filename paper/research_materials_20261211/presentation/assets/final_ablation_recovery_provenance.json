@@ -1,0 +1,36 @@
+{
+  "purpose": "Replot existing frozen experiment summaries; no new simulations.",
+  "ablation": {
+    "source": "tmp/Rydberg_gdap/paper/tcom_reliability_10page_20261021/evidence/compact_baseline/summary.json",
+    "sha256": "c13b51e13508cf713262bbdb8163a3d8e41f09d1be346242449055523d5c8b07",
+    "protocol": "Separate historical 21-input-pilot training study; 30-pilot evaluation; 126 primary settings.",
+    "aggregation": "Equal mean of setting-level dB NMSE scores, then mean of three fitted models; no prediction ensemble.",
+    "adaptive_vs_fixed_gain": {
+      "gain_db": 1.835155127762583,
+      "simultaneous95_macro_ci": [
+        1.8050842729477852,
+        1.8714768219226865
+      ],
+      "worst_cell_deterioration_db": 0.5802281631748016
+    },
+    "warning": "Rank-selected OptShrink is descriptive classical context, outside three adjusted learned-control contrasts."
+  },
+  "recovery": {
+    "source": "tmp/Rydberg_gdap/paper/tcom_reliability_10page_20261021/evidence/reliability/figure_values.json",
+    "sha256": "a004bbdf072df0451f31cc179be20411b98727915827f4b502db968c119ae935",
+    "protocol": "Frozen final reliability study; RSR=5 dB, 25-60 dB display; target is SNR>30 dB.",
+    "aggregation": "Each point averages three path-setting dB scores; learned scores additionally average three training runs.",
+    "warning": "No recovery benefit is implied for -10 to15 dB. Same pilot observations; different complete processing budgets."
+  },
+  "portable_inputs": {
+    "final_ablation_controller.csv": {
+      "sha256": "c0ae065c37c25542e0dffd15a775a5d71c28f8def03b08688e63e3ab19d24fa6"
+    },
+    "final_recovery_weak_reference.csv": {
+      "sha256": "afc515636a54e2356bca7a89bebd32f9a5eaf55342848cba7363022cd5030e65"
+    }
+  },
+  "plot_style": {
+    "adaptive_and_complete_color": "#123A63"
+  }
+}

@@ -1,0 +1,119 @@
+\section{Numerical Results} \label{sec:nm}
+\emph{Setup:} We consider $N=32$ elements and $K=3$ users, so that $q=16$. The path gains are $\alpha_{\ell,k}\sim\mathcal{CN}(0,1/L_k)$ and the angles $\theta_{\ell,k}$ are uniform in $(-\pi/2,\pi/2)$, so that $\mathbb{E}\{|g_{n,k}|^2\}=1$. The pilots are independent unit-modulus QPSK symbols. The reference is $b_{n,p}=\sqrt{\rho}\,e^{-\jmath\pi(n-1)\sin\theta_{\mathrm{b}}}e^{\jmath\phi_p}$, with $\theta_{\mathrm{b}}$ uniform in $(-\pi/3,\pi/3)$, $\phi_p$ uniform in $[0,2\pi)$, and $\rho$ equal to $5,12,20$~dB relative to the received power of one user. The SNR is defined as $1/\sigma_n^2$, i.e., the received power of one user per element divided by the noise variance. Unless stated otherwise, $P=30$, $L_k$ is uniform in $\{3,\ldots,7\}$, and each point averages $\mathrm{NMSE}=\|\widehat{\mathbf{G}}-\mathbf{G}\|_F^2/\|\mathbf{G}\|_F^2$ over $200$ realizations, which are the same for all methods.
+
+\emph{Baselines:} We compare with 1) the linearized model of Xu et al.~\cite{xu2025}, solved by least squares, which is the stationary point of their gradient descent for linear arrays; 2) EM-GS~\cite{cui2025atomic} with $100$ iterations; and 3) GDAP~\cite{zhang2025gdap}, adapted to the reference by taking a gradient step on $\|\mathbf{Z}-|\mathbf{G}\mathbf{S}+\mathbf{B}|\|_F^2$ with step size $1/\lambda_{\max}(\mathbf{S}\mathbf{S}^{H})$ before each Hankel truncation. GDAP and HS-GS use $\mathcal{R}=\{1,\ldots,16\}$, $70\%$ of the pilots as $\mathcal{C}$, $I_{\mathrm{c}}=25$ and $I_{\mathrm{f}}=100$. As a genie-aided reference, we also show HS-GS with $100$ iterations and the true rank $r=L_k$ for each user.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=.86\textwidth,height=.23\textheight,
+                     keepaspectratio]{figures/letter_nmse.pdf}
+    \caption{Channel NMSE versus SNR for reference strengths
+    of 5, 12, and 20~dB. Each point averages three NMSE values in dB, one
+    for each path setting (two, four, or a random three to seven
+    paths per user). The learned curve also averages the scores of
+    three independently trained receivers.}
+    \label{fig:letter_nmse}
+\end{figure*}
+
+Fig.~\ref{fig:letter_nmse} compares the channel NMSE of EM-GS,
+GDAP, Fast GDAP, Sparse~+~EM, HS-GS, and the learned receiver
+as a function of SNR. For the three-user experiments
+reported below, the pilots are complex Gaussian, the reference is
+fixed over the pilot slots, and the SNR is $K/\sigma_n^2$. For each
+setting in the figure, we divide the total squared error by the
+total channel energy over the same 128 channel realizations.
+Sparse~+~EM uses the Rician E-step and represents each user's
+channel on a grid of spatial frequencies.
+
+Averaged over reference strengths and path settings, Sparse~+~EM
+achieves the lowest NMSE at the tested SNRs from $-10$ to $5$~dB.
+At $-10$~dB, the learned receiver has $2.42$~dB lower NMSE than
+HS-GS and $0.70$~dB higher NMSE than Sparse~+~EM. The corresponding
+90th-percentile runtimes for the learned receiver and Sparse~+~EM
+are $2.93$ and $5.60$~ms per estimate on one CPU thread. At
+$15$~dB, HS-GS achieves the lowest NMSE ($-26.04$~dB), while the
+learned receiver achieves $-25.62$~dB.
+
+We next examine the choice of filter strength in
+Table~\ref{tab:receiver_checks}. Each three-user comparison uses
+4,032 channels over 126 settings. We vary the SNR from $-10$ to
+$20$~dB in $5$~dB steps and use the three reference strengths
+with six path settings (2, 4, 8, 12, 16, or a random 3--7 paths
+per user). We average the per-setting NMSE in dB over all settings
+and, for the learned receivers, over three trained models.
+Choosing the filter strength from the measurements reduces mean
+NMSE by $1.835$~dB relative to a fixed learned schedule.
+
+The learned receiver also achieves $0.67$~dB lower mean NMSE than
+OptShrink tuned on validation data. OptShrink gives its lowest
+mean NMSE when a rank is selected using held-out pilots and the
+filter is applied at every update. The learned receiver is within
+$0.29$~dB of this result and uses $3.9\%$ of its mean runtime
+($3.98$ versus $101.87$~ms per estimate on one CPU thread).
+
+\begin{table}[!t]
+\caption{Channel estimation accuracy and runtime per estimate}
+\label{tab:receiver_checks}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
+\hline
+\multicolumn{3}{@{}l}{\textbf{Adaptive filtering} ($K=3$, 30 test pilots)}\\
+\multicolumn{3}{@{}l}{Training used 21 input pilots and 9 held-out pilots.}\\
+Compared with & NMSE reduction & Adjusted 95\% CI\\
+               & (dB)           & (dB)\\
+Fixed schedule & $1.835$ & $[1.81,\,1.87]$\\
+NA-ALISTA-style controller~\cite{behrens2021naalista}
+               & $1.967$ & $[1.93,\,2.01]$\\
+\hline
+\end{tabular*}\par
+\smallskip
+
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
+\multicolumn{3}{@{}l}{\textbf{OptShrink comparison} ($K=3$, 30 test pilots)}\\
+\multicolumn{3}{@{}l}{Learned receiver trained with 30 input pilots and 9 held out.}\\
+Receiver & NMSE (dB) & Mean time (ms)\\
+Learned receiver & $-13.87$ & 3.98\\
+OptShrink~\cite{nadakuditi2014}, tuned offline & $-13.20$ & 13.21\\
+OptShrink, rank search, final filter & $-13.72$ & 11.58\\
+OptShrink, rank search, filter each step & $-14.15$ & 101.87\\
+EM100 (100 unfiltered EM steps) & $-9.96$ & 10.68\\
+\hline
+\end{tabular*}\par
+\smallskip
+
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\multicolumn{5}{@{}l}{\textbf{Training with and without labels} ($K=4$, 20 input pilots)}\\
+\multicolumn{5}{@{}l}{Scores use the final training epoch.}\\
+ & \multicolumn{3}{c}{NMSE (dB) at test SNR} & 90th percentile\\
+Receiver and training & 0 dB & 10 dB & 20 dB & time (ms)\\
+Proposed, label-free   & $-4.387$ & $-12.579$ & $-22.021$ & 4.63\\
+Proposed, supervised   & $-4.369$ & $-12.534$ & $-20.848$ & 4.61\\
+Our URformer~\cite{xiao2026}, label-free
+                       & $-3.800$ & $-10.508$ & $-14.464$ & 4.52\\
+Our URformer, supervised
+                       & $-3.622$ & $-10.770$ & $-15.046$ & 4.60\\
+\hline
+\end{tabular*}
+\end{table}
+
+To assess the effect of channel labels, we consider $K=4$ users
+and $P=20$ input pilots. We train the proposed receiver and our
+implementation of URformer on the same 20,000 examples for 50
+epochs. The targets are the true channels for supervised training and
+nine withheld pilot measurements for label-free training.
+For the proposed receiver, the two training methods give NMSEs
+within $0.05$~dB at 0 and 10~dB. At 20~dB, label-free training
+gives $1.17$~dB lower NMSE.
+
+Finally, we test the three-user receiver above its training range
+of $-10$ to $20$~dB. At 60~dB SNR, with a 12~dB reference and
+three to seven paths per user, the learned receiver gives
+$-6.9$~dB NMSE, while 100 unfiltered EM updates (EM100) give
+$-65.5$~dB. We use held-out pilots offline to select the SNR
+above which the receiver runs EM100 alone. This threshold is
+35~dB for the 5~dB reference and 30~dB for the 12 and 20~dB
+references. Across 108 settings above 20~dB, this rule reduces
+mean NMSE by $10.4$~dB. NMSE increases in eight of the settings.

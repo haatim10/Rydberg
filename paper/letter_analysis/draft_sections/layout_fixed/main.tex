@@ -1,0 +1,769 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{lipsum}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amsfonts,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{caption}
+\captionsetup[figure]{name={Fig.}}
+\captionsetup{font=footnotesize}
+\usepackage{xcolor}
+\usepackage{mathtools}
+\usepackage{comment}
+\usepackage{textcomp}
+\newtheorem{prop}{Proposition}
+\newtheorem{theo}{Theorem}
+\newtheorem{coro}{Corollary}
+\usepackage{multirow}
+\usepackage{epstopdf}
+%\usepackage{subfigure}
+\usepackage{cite}
+\usepackage{xurl}
+\usepackage{cuted}
+\urlstyle{same}
+\usepackage{arydshln}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+
+\algrenewcommand{\algorithmicrequire}{\textbf{Inputs:}}
+\algrenewcommand{\algorithmicensure}{\textbf{Output:}}
+%\usepackage{flushend}
+\usepackage{blkarray, multirow}
+\usepackage{arydshln}
+\usepackage{tikz,pgfplots}
+\usetikzlibrary{arrows, arrows.meta, backgrounds, calc, intersections, decorations.markings, decorations.pathreplacing, positioning, shapes}
+\pgfplotsset{compat=newest}
+
+\newcommand{\bi}{\begin{itemize}}
+\newcommand{\ei}{\end{itemize}}
+\newcommand{\ul}{\underline}
+\newcommand{\IN}{\indent}
+\newcommand{\NI}{\noindent}
+\newcommand{\be}{\begin{enumerate}}
+\newcommand{\ee}{\end{enumerate}}
+\newcommand{\bd}{\begin{description}}
+\newcommand{\ed}{\end{description}}
+\newcommand{\bc}{\begin{center}}
+\newcommand{\ec}{\end{center}}
+\newcommand{\bt}{\begin{tabbing}}
+\newcommand{\et}{\end{tabbing}}
+\newcommand{\bfig}{\begin{figure}}
+\newcommand{\efig}{\end{figure}}
+\newcommand{\beq}{\begin{equation}}
+\newcommand{\beqarr}{\begin{eqnarray}}
+\newcommand{\beqarrn}{\begin{eqnarray*}}
+\newcommand{\eeq}{\end{equation}}
+\newcommand{\eeqarr}{\end{eqnarray}}
+\newcommand{\eeqarrn}{\end{eqnarray*}}
+\newcommand{\bflr}{\begin{flushright}\vspace{-0.2in}}
+\newcommand{\eflr}{\end{flushright}}
+\newcommand{\bsub}{\begin{subequations}}
+\newcommand{\esub}{\end{subequations}}
+\newcommand{\barr}{\begin{array}}
+\newcommand{\earr}{\end{array}}
+\newcommand{\nn}{\nonumber}
+%\def\binom#1#2{\left( \! \! \barr{c} #1 \\ #2 \earr \! \! \right)}
+\def\binom#1#2{\left( \!  \barr{c} #1 \\ #2 \earr \!  \right)}
+\def\und#1{\underline{#1}}
+\def\undb#1{\mbox{\bf{#1}}}
+\def\undm#1{\mbox{\boldmath{$#1$}}}
+\def\undms#1{\mbox{\small \boldmath{$#1$}}}
+%\def\undmss#1{\mbox{\footnotesize \boldmath{$#1$}}}
+%\def\undm#1{\mathbf{#1}} does not work with latex2.09
+\def\unds#1{\mbox{\footnotesize{\bf{#1}}}}
+\def\undsm#1{\mbox{\small{\bf{#1}}}}
+\def\xv#1{\und{x}_{#1}}
+\def\xlv#1{\und{X}_{#1}}
+\def\yv#1{\und{y}_{#1}}
+\def\ylv#1{\und{Y}_{#1}}
+\def\scr#1{\scriptscriptstyle {#1}}
+\def\ov#1{\overline{#1}}
+\def\ft{\footnotesize}
+\def\dsp{\displaystyle}
+\def\txtt{\textstyle}
+\def\scrr{\scriptstyle}
+\def\scrscr{\scriptscriptstyle}
+\def\dn{\stackrel{\scriptscriptstyle \triangle}{=}}
+%\def\dn{\triangleq}
+\def\vep{\varepsilon}
+\def\ep{\epsilon}
+ %\renewcommand{\baselinestretch}{1.4}
+%\geometry{verbose,a4paper,tmargin=40mm,bmargin=40mm,lmargin=35mm,rmargin=33mm}
+%\geometry{tmargin=25mm,bmargin=25mm,lmargin=25mm,rmargin=25mm}
+
+% \usepackage{titlesec}
+% \let\subparagraph\relax
+% \titlespacing{\section}{0pt}{6pt plus 2pt minus 1pt}{4pt plus 1pt minus 1pt} % space above and below section titles
+% \titlespacing{\subsection}{0pt}{5pt plus 2pt minus 1pt}{3pt plus 1pt minus 1pt} % space above and below subsection titles
+% \setlength{\abovedisplayskip}{4pt plus 1pt minus 1pt} % space above equations
+% \setlength{\abovedisplayshortskip}{3pt plus 1pt minus 1pt} % space above equations preceded by a "sufficiently short" line
+% \setlength{\belowdisplayskip}{4pt plus 1pt minus 1pt} % space below equations
+% \setlength{\belowdisplayshortskip}{3pt plus 1pt minus 1pt} % space below equations followed by a "sufficiently short" line
+% \setlength{\abovecaptionskip}{-8pt plus 1pt minus 1pt} % space above caption
+% \setlength{\belowcaptionskip}{-8pt plus 1pt minus 1pt} % space below caption
+% %\setlength{\textfloatsep}{5pt plus 1pt minus 1pt} % space after a float if the float is at the top of the page
+% %\setlength{\intextsep}{-10pt plus 1pt minus 1pt} % space before/after a float if the float is in the middle of the page
+% \setlength{\skip\footins}{8pt plus 2pt minus 1pt} % space beefore footnotes
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}
+\newtheorem{corollary}{Corollary}
+
+\begin{document}
+
+\title{Channel Estimation Rydberg}
+\author{To be filled
+\thanks{S. P. Dash is with the School of Electrical and Computer Sciences, Indian Institute of Technology Bhubaneswar, Argul, Khordha, Odisha, 752051 India (e-mail: soumyapdashiitbbs@gmail.com).}
+}
+\maketitle
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+We study channel estimation for Rydberg receivers that measure only the magnitude of the field mixed with a known reference. We have proposed a Hankel-structured Gerchberg--Saxton (HS-GS), which combines a Rician expectation--maximisation(EM) update with a low-rank Hankel filter.
+The filter exploits the spatial structure of the channel and selects the rank using withheld pilots. 
+We have also proposed a learned filter that uses the measurements to choose how strongly to filter each estimate without searching over ranks. It learns from pilots without needing the
+true channels as labels. In simulations, adapting the filter to each input gave more accurate estimates on average than using the same
+filter settings for every input.
+\end{abstract}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{IEEEkeywords}
+Keywords in alphabetical order.
+\end{IEEEkeywords}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+Rydberg atoms can detect weak radio-frequency electric fields by
+changes in the way an atomic vapour transmits light. Their sensitivity
+and ability to operate at different carrier frequencies have attracted
+interest in their use as wireless receivers~\cite{gong2025mag}. In a
+multiuser uplink, the receiver must estimate how each user's signal
+arrives at the array. In the atomic receiver considered here, each
+element measures the magnitude of the incoming field combined with a
+known reference field~\cite{cui2025atomic}. The reference makes the
+measurement sensitive to phase, but recovering the complex channel
+from noisy pilot measurements remains a nonlinear problem.
+
+Cui et al.~\cite{cui2025atomic} developed an expectation--maximisation
+Gerchberg--Saxton (EM-GS) receiver and showed how to apply it to
+channel estimation at each array element. Xu et al.~\cite{xu2025}
+addressed channel estimation using projected gradient descent, while
+Xiao et al.~\cite{xiao2026} combined EM-GS iterations with a
+Transformer to learn corrections to the channel estimate. A further
+source of information is the arrangement of the array itself. When
+a signal arrives along only a few paths, its samples across a uniform
+linear array form a low-rank Hankel matrix. Zhang et al. exploited
+this property to recover spectrally sparse signals from magnitude
+measurements~\cite{zhang2025gdap}.
+
+In this letter, we use this spatial structure together with the
+Rician measurement model to estimate multiuser channels. We first
+propose Hankel-structured GS (HS-GS), which filters each user's
+channel across the array after each EM update. It selects the filter
+rank using held-out pilots and allows the path angles to take
+continuous values. A hard rank choice, however, can discard a weak
+path along with the noise. We therefore develop a learned receiver
+that adjusts the filtering strength and the weight given to the
+filtered estimate for each user at each stage. We train it to predict
+held-out pilot measurements. This requires no true channel labels
+during training and avoids a search over candidate ranks during
+channel estimation.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{System Model} \label{sec:sm}
+
+We have an up-link system with $K$ single-antenna
+users and a Rydberg atomic receiver with $N$
+sensing elements. These elements form a uniform
+linear array (ULA) with half-wavelength spacing.
+Users send known pilot symbols over $P$ time
+intervals. We assume a narrowband channel,
+synchronized users, and that the channel stays
+constant during these intervals.
+
+\begin{figure}[!htb]
+    \centering
+    \includegraphics[width=\columnwidth]{figures/system_model.pdf}
+    \caption{Uplink system with $K$ users and $N$ Rydberg array
+    elements. Each element measures the magnitude of the received
+    field combined with a known reference field and noise.}
+    \label{fig:system_model}
+\end{figure}
+
+\subsection{Channel Model}
+\label{subsec:channel_model}
+
+LEt $\mathbf{g}_k\in\mathbb{C}^{N\times 1}$
+denote the channel from user $k$ to the array.
+The signal from each user reaches the receiver
+through $L_k$ propogation paths. The channel is
+\begin{equation}
+    \mathbf{g}_k
+    =
+    \sum_{\ell=1}^{L_k}
+    \alpha_{\ell k}\mathbf{a}(\theta_{\ell k}),
+    \label{eq:channel_vector}
+\end{equation}
+where $\alpha_{\ell k}$ is the complex gain of
+path $\ell$ and $\theta_{\ell k}$ is the angle
+of arrival measured from broadside. Here,
+$\mathbf{a}(\theta)$ is the steering vector,
+with entries
+$[\mathbf{a}(\theta)]_n=e^{-j\pi n\sin\theta}$
+for $n=0,\ldots,N-1$.
+
+The channel matrix has the inofrmation of all
+users:
+$\mathbf{G}=[\mathbf{g}_1,\ldots,\mathbf{g}_K]
+\in\mathbb{C}^{N\times K}$.
+The receiver is unaware of the path gains,
+angles, and number of paths. The angles take
+continuous values. In case of few paths, each
+channel vector is a sum of few spatial complex
+exponentials. This fact is used to improve
+channel estimation.
+
+\subsection{Received Measurement Model}
+
+At pilot slot $p$, the users send the known
+symbols in
+$\mathbf{s}_p=[s_{1p},\ldots,s_{Kp}]^{T}
+\in\mathbb{C}^{K\times 1}$.
+The received field, before adding the reference
+and noise, is $\mathbf{u}_p=\mathbf{G}\mathbf{s}_p$.
+
+Following~\cite{cui2025atomic}, a known reference
+field is added to the received field before
+measurement. The measured vector after calibration
+and normalization of the receiver conversion
+gain is
+\begin{equation}
+    \mathbf{z}_p
+    =
+    \left|
+    \mathbf{G}\mathbf{s}_p+\mathbf{b}_p+\mathbf{w}_p
+    \right|,
+    \label{eq:measurement_vector}
+\end{equation}
+where $\mathbf{b}_p\in\mathbb{C}^{N\times 1}$
+is the known reference and
+$\mathbf{w}_p\in\mathbb{C}^{N\times 1}$ is the
+noise. The receiver measures magnitudes instead
+of full complex signals. We will use this model
+without explicitly modelling the atomic and
+optical processes.
+
+The noise is independent across array elements
+and pilot slots, with
+$\mathbf{w}_p\sim\mathcal{CN}(\mathbf{0},
+v\mathbf{I}_N)$.
+Here, $v=\mathbb{E}[|w_{np}|^2]$ is the complex
+noise variance. The real and imaginary parts
+each have variance $v/2$. We assume that the
+receiver knows the reference and noise variance.
+
+Collecting the $P$ pilot slots gives
+\begin{equation}
+    \mathbf{Z}
+    =
+    |\mathbf{G}\mathbf{S}+\mathbf{B}+\mathbf{W}|,
+    \label{eq:matrix_measurement}
+\end{equation}
+where
+$\mathbf{S}=[\mathbf{s}_1,\ldots,\mathbf{s}_P]
+\in\mathbb{C}^{K\times P}$ contains the pilots.
+The matrices $\mathbf{B}$ and $\mathbf{W}$
+contain the reference and noise vectors and
+have size $N\times P$. The matrix
+$\mathbf{Z}\in\mathbb{R}_{\geq0}^{N\times P}$
+contains the measured magnitudes. The magnitude
+operation is applied entrywise.
+
+We assume that the rows of $\mathbf{S}$ are
+linearly independent. Thus,
+$\mathbf{S}\mathbf{S}^{H}$ is invertible, as
+required by the channel fitting step used later.
+The reference helps provide phase information.
+Although phase is not measured directly, the
+phase difference between the reference and
+received field affects the measured magnitude.
+
+\subsection{Channel Estimation Problem}
+
+The goal is to estimate $\mathbf{G}$ from
+$\mathbf{Z}$ using the known pilots $\mathbf{S}$,
+reference $\mathbf{B}$, and noise variance $v$.
+
+Let
+\begin{equation}
+    \mu_{np}
+    =
+    [\mathbf{G}\mathbf{S}+\mathbf{B}]_{np},
+    \qquad a_{np}=|\mu_{np}|,
+    \label{eq:predicted_field}
+\end{equation}
+where $\mu_{np}$ is the noiseless field and
+$a_{np}$ is its magnitude. Since Gaussian noise
+is added before taking the magnitude, $z_{np}$
+follows a Rician distribution:
+\begin{equation}
+    \begin{aligned}
+        p(z_{np}\mid a_{np},v)
+        &=
+        \frac{2z_{np}}{v}
+        \exp\!\left(
+        -\frac{z_{np}^{2}+a_{np}^{2}}{v}
+        \right)\\
+        &\quad\times
+        I_0\!\left(\frac{2z_{np}a_{np}}{v}\right),
+        \qquad z_{np}\geq 0,
+    \end{aligned}
+    \label{eq:rician_density}
+\end{equation}
+where $I_0(\cdot)$ is the modified Bessel function
+of the first kind of order zero.
+
+The magnitude operation makes channel estimation
+nonlinear. In the next section, we combine a
+Rician EM update with classical and learned
+Hankel filtering to use the spatial structure
+of the channel.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Performance Analysis} \label{sec:pa}
+
+\subsection{Rician EM Update}
+\label{subsec:rician_em}
+
+Each EM update treats the unobserved phase as a hidden variable. With the current channel estimate $\mathbf{G}^{(t)}$, the predicted field and phase are
+\begin{align}
+    \mathbf{M}^{(t)}
+    &= \mathbf{G}^{(t)}\mathbf{S}+\mathbf{B},
+    \label{eq:em_field}\\
+    \kappa_{np}^{(t)}
+    &= \frac{2z_{np}|M_{np}^{(t)}|}{v}.
+    \label{eq:em_kappa}
+\end{align}
+The E-step computes the conditional mean of
+the noisy complex field:
+\begin{equation}
+    Q_{np}^{(t)}
+    =
+    z_{np}
+    \frac{I_1(\kappa_{np}^{(t)})}
+         {I_0(\kappa_{np}^{(t)})}
+    \frac{M_{np}^{(t)}}{|M_{np}^{(t)}|}.
+    \label{eq:em_conditional_mean}
+\end{equation}
+Here, $I_1$ is the modified Bessel function
+of the first kind of order one. The Bessel ratio reduces the magnitude when phase uncertainty is high and approaches one as the phase becomes more concentrated. We set $Q_{np}^{(t)}=0$ when $M_{np}^{(t)}=0$. 
+The M-step subtracts the known reference field and fits the expected fields to the pilots:
+The M-step subtracts the known reference
+and fits the expected field to the pilots:
+\begin{equation}
+    \mathbf{G}_{\mathrm{EM}}^{(t+1)}
+    =
+    (\mathbf{Q}^{(t)}-\mathbf{B})
+    \mathbf{S}^{H}
+    (\mathbf{S}\mathbf{S}^{H})^{-1}.
+    \label{eq:em_channel_update}
+\end{equation}
+Here, $(\cdot)^H$ denotes the conjugate
+transpose. This is the EM-GS measurement
+update~\cite{cui2025atomic}. It accounts for
+the Rician observations but does not impose
+the few-path channel structure. We introduce
+this structure through Hankel filtering next.
+
+\subsection{Hankel-Structured Estimation}
+\label{subsec:hsgs}
+
+The spatial structure isn't directly used by each EM update. To use the structure, we arrange each user's channel vector into a Hankel matrix. For $\mathbf{g}=[g_0,\ldots,g_{N-1}]^T$, define
+\begin{equation}
+    [\mathcal{H}(\mathbf{g})]_{ij}=g_{i+j},
+    \quad
+    \begin{aligned}
+        i&=0,\ldots,m-1,\\
+        j&=0,\ldots,q-1,
+    \end{aligned}
+    \label{eq:hankel_lift}
+\end{equation}
+where $q=\lceil N/2\rceil$ and $m=N-q+1$.
+Entries on each antidiagonal are equal.
+Each propagation path contributes a rank-one matrix to the representation. Therefore,
+$\operatorname{rank}(\mathcal{H}(\mathbf{g}_k))
+\leq\min(L_k,m,q)$.
+A channel with few paths thus has a low-rank
+Hankel representation.
+
+HS-GS applies a hard rank filter after the EM update. Let $\mathcal{T}_r$ keep the largest
+$r$ singular values and set the others to
+zero. One filtering sweep for user $k$ is
+\begin{equation}
+    \mathbf{g}_k^{(t+1)}
+    =
+    \mathcal{H}^{\dagger}
+    \left(
+        \mathcal{T}_r
+        \left(
+            \mathcal{H}
+            (\mathbf{g}_{\mathrm{EM},k}^{(t+1)})
+        \right)
+    \right),
+    \label{eq:hsgs_update}
+\end{equation}
+where $\mathcal{H}^{\dagger}$ converts the matrix back to a channel vector by averaging each anti-diagonal. Over multiple sweeps, the lifitng, truncation and averaging are repeated. 
+
+The rank is selected using the withheld pilots, wihtout knowledge of the true path count. Candidate ranks are first fitted using one pilot subset and later compared using the magnitude prediction error on the remaining pilots. The final selected rank is shared accross users, and the estimator then starts again using all the pilots. The candidate
+$r=q$ bypasses filtering.
+
+Hard truncation can also remove weak channel components along with the noise. This motivates
+the learned smooth filter introduced next.
+
+\subsection{Learned Hankel Filtering}
+\label{subsec:learned_filter}
+
+To avoid the removal of all singular componenet below the selected rank by hard truncation, we use a learned receiver that uses a smooth filter and adjusts its strength at each stage. 
+At stage $t$, we first apply a relaxed EM
+update:
+\begin{equation}
+    \begin{aligned}
+        \mathbf{G}_{\mathrm{dc}}^{(t)}
+        &=
+        \mathbf{G}^{(t)}
+        +\gamma_t
+        \left(
+        \mathbf{G}_{\mathrm{EM}}^{(t+1)}
+        -\mathbf{G}^{(t)}
+        \right),\\
+        \gamma_t&=2\operatorname{sigmoid}(c_t),
+    \end{aligned}
+    \label{eq:relaxed_em}
+\end{equation}
+where $c_t$ is a learned scalar. The factor
+$\gamma_t\in(0,2)$ controls the EM step size.
+For user $k$, let
+$\mathbf{H}_k^{(t)}
+=\mathcal{H}(\mathbf{g}_{\mathrm{dc},k}^{(t)})$.
+The smooth filter replaces each singular
+value $\sigma_i$ of this matrix by
+\begin{equation}
+    \widetilde{\sigma}_i
+    =
+    \frac{\sigma_i^3}
+    {\sigma_i^2+\tau_{t,k}^2}.
+    \label{eq:smooth_filter}
+\end{equation}
+Larger values of $\tau_{t,k}$ give stronger
+filtering. In comparison to their original size, small singular values are reduces more than the larger ones. The singular values remain unchanged. 
+
+A small neural network chooses the filtering
+settings using eight values calculated from
+the current estimate and measurements. Three
+describe how the singular values are distributed:
+the normalised effective rank, the share of the
+largest singular value, and the share in the
+lower half of the spectrum. The other five
+describe the mismatch with the measurements,
+the estimated noise level relative to channel
+power, the pilot-to-user ratio, the Hankel
+matrix size, and the current stage. None
+requires the true channel.
+
+The network has eight inputs, a hidden layer
+of 16 units with SiLU activation, and two
+outputs $(u_{t,k},w_{t,k})$. The same network
+is used for every user and at every stage.
+Its outputs determine
+\begin{equation}
+    \begin{aligned}
+        \tau_{t,k}
+        &=s_{t,k}
+        \left[10^{-3}
+        +\operatorname{softplus}(u_{t,k})\right],\\
+        \beta_{t,k}
+        &=\operatorname{sigmoid}(w_{t,k}),
+    \end{aligned}
+    \label{eq:learned_controls}
+\end{equation}
+where
+$s_{t,k}=\|\mathbf{H}_k^{(t)}\|_F/\sqrt{q}$
+measures the overall size of the singular
+values. This scaling adjusts the threshold
+to the size of the current estimate.
+The softplus function gives a positive
+filtering threshold, while the sigmoid
+keeps the mixing weight between zero and one.
+
+Let $F_{\tau}(\mathbf{H})$ be the filtered
+Hankel matrix. We average its antidiagonals
+to obtain a filtered channel vector and
+combine it with the EM-based estimate:
+\begin{equation}
+    \begin{aligned}
+        \mathbf{g}_k^{(t+1)}
+        &=(1-\beta_{t,k})
+        \mathbf{g}_{\mathrm{dc},k}^{(t)}\\
+        &\quad+\beta_{t,k}\mathcal{H}^{\dagger}
+        \left(F_{\tau_{t,k}}
+        (\mathbf{H}_k^{(t)})\right).
+    \end{aligned}
+    \label{eq:learned_channel_update}
+\end{equation}
+A larger $\tau_{t,k}$ gives stronger filtering.
+A small $\beta_{t,k}$ keeps the result close
+to the EM-based estimate, while a large
+$\beta_{t,k}$ gives more weight to the
+filtered estimate.
+
+The receiver repeats these steps for $T=10$
+stages. The network has 178 trainable
+parameters, and the ten stage step parameters
+bring the total to 188. After training, these
+parameters are fixed, but the network chooses
+different filtering settings for different
+inputs. It therefore avoids testing several
+candidate ranks during channel estimation.
+
+\subsection{Training Without Channel Labels}
+\label{subsec:training}
+
+We train the receiver using pilot measurements
+without true-channel targets. Each training
+example contains two separate pilot sets:
+an input set $\mathcal{C}$ and a withheld
+set $\mathcal{V}$. The receiver estimates
+the channel using only the input set:
+\begin{equation}
+    \widehat{\mathbf{G}}_{\Theta}
+    =
+    f_{\Theta}
+    (\mathbf{Z}_{\mathcal{C}},
+     \mathbf{S}_{\mathcal{C}},
+     \mathbf{B}_{\mathcal{C}},v),
+    \label{eq:training_estimate}
+\end{equation}
+where $\Theta$ contains the network parameters
+and the learned EM step parameters.
+Initialization and all input features use
+only the input pilot set.
+
+The estimated channel gives predictions on withheld measurements. The receiver is trained by minimising the Rician negative log-likelihood:
+\begin{equation}
+    \mathcal{J}(\Theta)
+    =
+    -\frac{1}{N|\mathcal{V}|}
+    \sum_{n=0}^{N-1}\sum_{p\in\mathcal{V}}
+    \log p(z_{np}\mid\widehat{a}_{np},v),
+    \label{eq:training_loss}
+\end{equation}
+where
+$\widehat{a}_{np}
+=|[\widehat{\mathbf{G}}_{\Theta}\mathbf{S}
++\mathbf{B}]_{np}|$
+and $p(\cdot)$ is given
+in~\eqref{eq:rician_density}.
+Gradients pass through the receiver stages
+to update $\Theta$.
+
+Training uses 30 input pilots and nine additional pilots that are set aside.
+The model is chosen based on the performance with the withheld pilots.
+This selection uses the Rician loss measured on a separate validation dataset.
+During inference, the model parameters remain fixed.
+The receiver then uses 30 pilots and does not need any additional withheld measurements.
+
+Algorithm~\ref{alg:receiver} summarises inference
+with the trained receiver.
+
+\begin{algorithm}[t]
+\caption{Learned Hankel Receiver}
+\label{alg:receiver}
+\begin{algorithmic}[1]
+\Require Measurements $\mathbf{Z}$, pilots
+$\mathbf{S}$, reference $\mathbf{B}$, noise
+variance $v$, trained parameters $\Theta$,
+and stages $T=10$.
+
+\State Obtain $\mathbf{G}^{(0)}$ by spectral
+initialization.
+
+\For{$t=0,\ldots,T-1$}
+    \State Compute $\mathbf{M}^{(t)}$ and
+    $\kappa_{np}^{(t)}$ using
+    \eqref{eq:em_field}--\eqref{eq:em_kappa}.
+
+    \State Compute $\mathbf{Q}^{(t)}$ using
+    \eqref{eq:em_conditional_mean}.
+
+    \State Obtain $\mathbf{G}_{\mathrm{EM}}^{(t+1)}$
+    using \eqref{eq:em_channel_update}.
+
+    \State Compute $\mathbf{G}_{\mathrm{dc}}^{(t)}$
+    using \eqref{eq:relaxed_em}.
+
+    \For{$k=1,\ldots,K$}
+        \State Form
+        $\mathbf{H}_k^{(t)}
+        =\mathcal{H}(\mathbf{g}_{\mathrm{dc},k}^{(t)})$.
+
+        \State Extract the eight features and
+        evaluate the shared network.
+
+        \State Set $\tau_{t,k}$ and $\beta_{t,k}$
+        using \eqref{eq:learned_controls}.
+
+        \State Apply \eqref{eq:smooth_filter}
+        and update $\mathbf{g}_k^{(t+1)}$
+        using \eqref{eq:learned_channel_update}.
+    \EndFor
+\EndFor
+
+\Statex \textbf{Output:}
+$\widehat{\mathbf{G}}=\mathbf{G}^{(T)}$.
+\end{algorithmic}
+\end{algorithm}
+
+\section{Convergence and Computational Complexity}
+\label{sec:analysis}
+
+\subsection{Convergence Properties}
+
+
+Let $\mathcal{L}(\mathbf{G})$ denote the summed
+Rician negative log-likelihood of the pilot
+measurements. Assume $v>0$ and that $\mathbf{S}$
+has full row rank. For a current estimate
+$\mathbf{G}$, define
+$\mathbf{D}=\mathbf{G}_{\mathrm{EM}}-\mathbf{G}$.
+The relaxed EM update satisfies
+\begin{equation}
+    \mathcal{L}(\mathbf{G})
+    -\mathcal{L}(\mathbf{G}+\gamma\mathbf{D})
+    \geq
+    \frac{\gamma(2-\gamma)}{v}
+    \|\mathbf{D}\mathbf{S}\|_F^2.
+    \label{eq:em_descent}
+\end{equation}
+Thus, for $0<\gamma<2$, the loss decreases
+unless $\mathbf{D}=\mathbf{0}$.
+To obtain this result, the EM surrogate is
+$\Psi_{\mathbf{G}}(\mathbf{X})
+=\|\mathbf{X}\mathbf{S}+\mathbf{B}
+-\mathbf{Q}\|_F^2/v$, up to a constant.
+Its minimizer is $\mathbf{G}_{\mathrm{EM}}$.
+Expanding this quadratic gives
+\begin{equation}
+    \Psi_{\mathbf{G}}(\mathbf{G})
+    -\Psi_{\mathbf{G}}(\mathbf{G}+\gamma\mathbf{D})
+    =
+    \frac{\gamma(2-\gamma)}{v}
+    \|\mathbf{D}\mathbf{S}\|_F^2.
+\end{equation}
+The EM majorization inequality
+then gives~\eqref{eq:em_descent}
+\cite{dempster1977em}.
+
+For repeated EM-only updates with step sizes
+bounded away from zero and two, the loss
+converges, the gradient tends to zero, and
+every accumulation point is stationary.
+This does not guarantee a global optimum.
+
+The learned receiver also applies Hankel
+filtering, which can increase the likelihood
+loss. Therefore, the EM-only result does not
+establish convergence of the complete receiver.
+The proposed receiver instead uses a fixed
+number of stages.
+
+\subsection{Computational Complexity}
+
+We have to count the operations needed to estimate
+one channel matrix after training.
+Spectral initialization costs
+$O(NP(K+1)^2+N(K+1)^3)$.
+Computing the pilot operator
+$\mathbf{S}^{H}(\mathbf{S}\mathbf{S}^{H})^{-1}$
+once costs $O(PK^2+K^3)$
+
+Reusing this operator, each EM update takes
+$O(NKP)$. The singular-value calculations
+and smooth Hankel filtering cost $O(KN^3)$
+per stage. Since the neural network has
+a fixed size, its cost is $O(K)$ per stage.
+The total cost for $T$ stages is
+\begin{multline}
+    O\bigl(
+    NP(K+1)^2+N(K+1)^3+PK^2+K^3\\
+    {}+T(NKP+KN^3)
+    \bigr).
+    \label{eq:receiver_complexity}
+\end{multline}
+
+The Hankel filter makes each stage more expensive than EM-only steps. The learned receiver does not need tp check multiple candidate ranks. We will compare measured run-times in the numerical results. The cost is excluding offline training. 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+ \section{Numerical Results} \label{sec:nm}
+
+We have tested the receivers with $N=32$ array elements, $K=3$ users and $P=30$ pilots. The reference strength
+was 5, 12, or 20~dB relative to one user's power. We have tested three path settings: two paths per user,
+four paths per user, and a random count of three to
+seven paths per user. At each setting, all methods
+used the same 128 channels and noisy observations.
+The HS-GS comparison used one Hankel sweep per update
+and selected the rank by held-out Rician loss.
+
+\begin{strip}
+\noindent\begin{minipage}{\textwidth}
+\centering
+    \includegraphics[width=\textwidth]{figures/letter_nmse.pdf}
+    \captionof{figure}{Channel NMSE versus SNR at reference strengths of 5, 12, and 20~dB. Each point averages the NMSE in dB over three path settings. The learned curve also averages
+    the scores of three independently trained receivers.}
+    \label{fig:letter_nmse}
+\end{minipage}
+\end{strip}
+
+
+Fig.~\ref{fig:letter_nmse} shows the normalised mean
+squared error (NMSE). Averaged across reference strengths and path settings, Sparse~+~EM gave the lowest NMSE at the tested SNRs from $-10$
+to $5$~dB. At $-10$~dB, its NMSE was $-1.64$~dB, compared with
+$-0.94$~dB for the learned receiver and $1.48$~dB for HS-GS.
+Thus, the learned receiver improved on HS-GS by $2.42$~dB.
+At $15$~dB, HS-GS gave the lowest NMSE at $-26.04$~dB,
+followed by the learned receiver at $-25.62$~dB and
+Sparse~+~EM at $-23.02$~dB.
+
+We have also tested whether choosing the strength of the filter from various measurements helped. In a different edxperiment, both receivers were trained with 21 pilots and nine withheld pilots and tested with 30 pilots. Across all the settings, the adaptive controller reduced the mean NMSE by $1.835$~dB compared with learning one
+fixed filtering schedule for all inputs. At $-10$~dB, the learned receiver took $2.93$~ms per estimate
+at the 90th percentile, compared with $5.60$~ms for Sparse~+~EM
+on one CPU thread.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusions} \label{sec:con}
+
+We proposed HS-GS for channel estimation in Rydberg receivers by integrating a Rician EM update with Hankel filters. Our receiver learns using the pilots and the most recent channel estimate to choose the strength of filtering each user's channel and how much of the estimate to keep. The learning is done without channel labels and avoiding any rank searches. 
+
+In a separate test, adapting the filter to each input reduced mean
+NMSE by $1.835$~dB compared with a fixed learned schedule.
+At $-10$~dB SNR, the learned receiver improved on HS-GS by
+$2.42$~dB. Sparse~+~EM achieved $0.70$~dB lower NMSE at that
+SNR, while the learned receiver reduced the measured
+90th-percentile runtime by $47.6\%$.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\nocite{*}
+% Balance the final reference columns for this five-page layout.
+\IEEEtriggeratref{10}
+\bibliographystyle{IEEEtran}
+\bibliography{IEEEabrv,bibliography}
+\end{document}

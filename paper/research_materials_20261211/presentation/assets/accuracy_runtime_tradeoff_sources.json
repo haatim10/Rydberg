@@ -1,0 +1,13 @@
+{
+  "sources": {
+    "output/learned_receiver_presentation_20261102/plotted_values.csv": "5ed1537e5757a4124cc995e372f4af41340bf0a99fe178175a0cb63022725749",
+    "output/negative_snr_runtime_20261103/summary.json": "8d1daea11f44a1d71acae70cf79b594d7341784ec07293b6c78d2f28dcfb3b8c",
+    "output/negative_snr_runtime_20261103/protocol.json": "e2c35c8229ec620cf61cdc6b9657d8fbc5c20b53ddfee7bc2bc8a94fdd127835",
+    "output/gdap_comparison_20261102/timing_window1.json": "712ee569eaa150aa017f2c71e9ec831a2716507e411fedd10b8d6d10fe2ab462",
+    "output/gdap_comparison_20261102/timing_window2.json": "bd816fccbb861cbadc6337af7205d0b5c7216e5be4bdf191592acc010a4b8847"
+  },
+  "accuracy_aggregation": "Arithmetic mean of dB scores over three references and three path regimes.",
+  "runtime_aggregation": "Slower of two window p90 values at each SNR. Each learned call runs one frozen fit; family percentiles pool three separately executed fits.",
+  "scope": "Negative and nonnegative timing rows use separate campaigns. No common target-error stopping condition.",
+  "negative_check_timed_calls": 1800
+}
