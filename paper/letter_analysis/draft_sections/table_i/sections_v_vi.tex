@@ -1,0 +1,93 @@
+\section{Numerical Results} \label{sec:nm}
+
+For Fig.~\ref{fig:letter_nmse}, we used $N=32$, $K=3$, $P=30$,
+and 128 shared channels per setting. Reference strength is relative
+to one user's power. Each user had two, four, or
+a random three to seven paths. Sparse~+~EM fitted a 128- or
+256-point spatial-frequency grid with an $\ell_1$ penalty and
+FISTA~\cite{malioutov2005array,beck2009fista}. GDAP and Fast
+GDAP~\cite{zhang2025gdap} included the reference in the magnitude
+fit. Fast GDAP projected each update onto the tangent space. Both
+and HS-GS used one Hankel sweep per update, 25 updates per
+candidate rank, held-out rank selection, and 100 final updates.
+
+\begin{strip}
+\noindent\begin{minipage}{\textwidth}
+    \centering
+    \includegraphics[width=.86\linewidth]{figures/letter_nmse.pdf}
+    \captionof{figure}{Channel NMSE versus SNR at reference strengths
+    of 5, 12, and 20~dB. Each point averages the NMSE in dB over
+    three path settings. The learned curve also averages the scores
+    of three independently trained receivers.}
+    \label{fig:letter_nmse}
+\end{minipage}
+\end{strip}
+
+
+Fig.~\ref{fig:letter_nmse} shows that Sparse~+~EM had the lowest
+mean NMSE from $-10$ to $5$~dB. At $-10$~dB, the learned receiver
+improved on HS-GS by $2.42$~dB and took $2.93$~ms per estimate
+at the 90th percentile, compared with $5.60$~ms for Sparse~+~EM.
+At $15$~dB, HS-GS was best at $-26.04$~dB.
+
+Table~\ref{tab:receiver_checks} compares the learned controllers,
+OptShrink and training targets. Positive gains favour adaptive filtering. Both three-user tests covered
+126 settings ($-10$ to $20$~dB, references of 5, 12 and 20~dB,
+and 2, 4, 8, 12, 16 or a random 3--7 paths per user).
+In each setting we divided total squared error by total channel energy.
+We averaged dB scores across settings and three learned fits. OptShrink settings were tuned on validation data.
+The rank searches used held-out pilots. All timings used one CPU thread.
+
+\begin{table}[!t]
+\caption{Receiver comparisons under matched settings within each block}
+\label{tab:receiver_checks}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
+\hline
+\multicolumn{3}{l}{\textbf{Controller} ($K=3$, train: 21 input + 9 held out, test: 30)}\\
+Adaptive vs. & NMSE gain (dB) & Adj. 95\% CI (dB)\\
+Fixed schedule & $1.835$ & $[1.81,1.87]$\\
+Recurrent (NA-ALISTA-style)~\cite{behrens2021naalista} & $1.967$ & $[1.93,2.01]$\\
+\hline
+\multicolumn{3}{l}{\textbf{OptShrink} ($K=3$, learned: 30 input + 9 held out, test: 30)}\\
+Receiver & NMSE (dB) & Mean time (ms)\\
+Learned receiver & $-13.87$ & 3.98\\
+OptShrink~\cite{nadakuditi2014}, tuned offline & $-13.20$ & 13.21\\
+Rank search, filter at end & $-13.72$ & 11.58\\
+Rank search, filter at each update & $-14.15$ & 101.87\\
+Unfiltered EM, 100 steps (EM100) & $-9.96$ & 10.68\\
+\hline
+\end{tabular*}\par
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\multicolumn{5}{l}{\textbf{Training targets} ($K=4$, 20 input pilots, final epoch)}\\
+& \multicolumn{3}{c}{NMSE (dB) at SNR} & p90 time\\
+Receiver and training & 0 dB & 10 dB & 20 dB & (ms)\\
+Proposed, label-free & $-4.387$ & $-12.579$ & $-22.021$ & 4.63\\
+Proposed, supervised & $-4.369$ & $-12.534$ & $-20.848$ & 4.61\\
+URformer~\cite{xiao2026}, label-free & $-3.800$ & $-10.508$ & $-14.464$ & 4.52\\
+URformer, supervised & $-3.622$ & $-10.770$ & $-15.046$ & 4.60\\
+\hline
+\end{tabular*}
+\end{table}
+
+At $60$~dB SNR ($12$~dB reference, 3--7 paths), the three-user model
+trained from $-10$ to $20$~dB gave $-6.9$~dB NMSE versus $-65.5$~dB
+for EM100. Held-out pilots selected EM100 alone above $35$~dB nominal
+SNR for the $5$~dB reference and above $30$~dB otherwise. This lowered
+mean NMSE by $10.4$~dB across 108 settings above $20$~dB, with
+higher NMSE in eight.
+
+All four-user models trained for 50 epochs on the same 20,000
+examples. Using nine withheld pilots as targets gave our receiver
+similar NMSE to supervised training at 0 and 10~dB and $1.17$~dB
+lower NMSE at 20~dB. The URformer rows report our implementation, whose accuracy differed from the published results.
+
+\section{Conclusions} \label{sec:con}
+
+HS-GS uses a pilot-selected Hankel rank to estimate each user's
+channel. Our receiver learns the filtering strength from held-out
+pilots without channel labels or an online rank search. It came
+within $0.29$~dB of OptShrink with rank search and filtering at
+every update, using less than $4\%$ of its mean runtime.

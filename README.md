@@ -1,6 +1,11 @@
-# Receiver experiments and benchmark comparisons
+# Rydberg channel estimation letter
 
-See the [study guide](docs/followups_20261211/README.md) for GDAP, OptShrink, user-count transfer, timing, reviewer checks and the raw-file inventory. This branch builds on the October research archive.
+Start with the [December letter handoff](docs/letter_20261212/README.md) for the
+five-page letter, current NMSE figures, experiments, and remaining manuscript work.
+[Claude Code context](CLAUDE.md) points to the same files.
+
+The [earlier study guide](docs/followups_20261211/README.md) covers GDAP, OptShrink,
+user-count transfer, reviewer checks, and the local file inventory.
 
 [Repository branch index](https://github.com/haatim10/Rydberg#branches)
 

@@ -1,0 +1,17 @@
+\section{Conclusions} \label{sec:con}
+
+We proposed HS-GS for channel estimation in Rydberg receivers by
+combining a Rician EM update with a Hankel filter whose rank is
+selected using held-out pilots. Our learned receiver uses the pilots
+and the current channel estimate to choose how strongly to filter
+each user's channel and how much of the filtered estimate to keep.
+We train it on held-out pilots without true channel labels, and it
+requires no rank search at test time.
+
+Adapting the filter to each input reduced mean NMSE by $1.835$~dB
+compared with a fixed learned schedule. At $-10$~dB, the learned
+receiver had lower NMSE than HS-GS. Sparse~+~EM gave the lowest
+NMSE at that SNR, but took longer at the 90th percentile. In a separate comparison across
+126 settings, the learned receiver's mean NMSE was $0.29$~dB higher
+than that of OptShrink with rank search and filtering at every update,
+but it used less than $4\%$ of that method's mean runtime.

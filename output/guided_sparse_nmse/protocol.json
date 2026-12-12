@@ -1,0 +1,31 @@
+{
+  "base_protocol_sha256": "0cbf68074087717c54566ce8eb042937c6d92a543085282d5d88aac070340109",
+  "test_seed": 20261211082,
+  "draws_per_path": 48,
+  "references_db": [
+    5,
+    12,
+    20
+  ],
+  "snr_grid_db": [
+    -10.0,
+    -7.5,
+    -5.0,
+    -2.5,
+    0.0,
+    2.5,
+    5.0,
+    7.5,
+    10.0,
+    12.5,
+    15.0
+  ],
+  "eta": 1.5,
+  "weight_rule": "eta = 0.05 * pilot count, fixed before this experiment.",
+  "last_sparse_rounds_with_guidance": 10,
+  "guidance_max_snr_db": 5.0,
+  "other_sparse_settings": "Original configuration at each cell. The unguided prefix and guided suffix together use the original total outer rounds and inner update count.",
+  "learned": "All three original frozen fits evaluated independently. At each guided round the same numbered learned stage is used to propose a channel from the current sparse estimate.",
+  "higher_snr": "Above 5 dB the hybrid returns the original learned receiver.",
+  "scope": "Exploratory fixed-weight comparison on the same previously used benchmark cases."
+}

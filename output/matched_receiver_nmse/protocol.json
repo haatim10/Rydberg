@@ -1,0 +1,340 @@
+{
+  "input_bank": "Exact regeneration of the five-filter comparison test cases",
+  "bank_protocol_sha256": "adf8e7eb8bf66e400fa2297d0888f8ce4814ecf59c6659eb2bd0f25dcea0f3d3",
+  "array_elements": 32,
+  "users": 3,
+  "input_pilots": 30,
+  "test_seed": 20261211082,
+  "reference_db": [
+    5,
+    12,
+    20
+  ],
+  "snr_db": [
+    -10.0,
+    -7.5,
+    -5.0,
+    -2.5,
+    0.0,
+    2.5,
+    5.0,
+    7.5,
+    10.0,
+    12.5,
+    15.0
+  ],
+  "path_settings": [
+    "2",
+    "4",
+    "random 3\u20137"
+  ],
+  "draws_per_path_setting": 48,
+  "learned_fits": [
+    9101,
+    9102,
+    9103
+  ],
+  "hs_gs": "One Hankel sweep per EM update. Compare ranks 1\u201316 using 25 updates on 21 pilots and Rician loss on 9 withheld pilots. Refit with 100 EM updates on all 30 pilots.",
+  "sparse_em": "Reuse the frozen policy from the receiver benchmark. Use the nearest SNR bin, with ties sent to the lower bin. This clamps negative SNRs to the 0 dB configuration.",
+  "sparse_policy_sha256": "96bda1a6179d6ddc2a903215a4f44cb39c23ff55ee8e778b330af4b6986966cc",
+  "sparse_settings_by_reference_and_snr": {
+    "5/-10": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 2,
+        "iterations": 40,
+        "factor": 0.3
+      }
+    ],
+    "5/-7.5": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 2,
+        "iterations": 40,
+        "factor": 0.3
+      }
+    ],
+    "5/-5": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 2,
+        "iterations": 40,
+        "factor": 0.3
+      }
+    ],
+    "5/-2.5": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 2,
+        "iterations": 40,
+        "factor": 0.3
+      }
+    ],
+    "5/0": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 2,
+        "iterations": 40,
+        "factor": 0.3
+      }
+    ],
+    "5/2.5": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 2,
+        "iterations": 40,
+        "factor": 0.3
+      }
+    ],
+    "5/5": [
+      "5",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 2,
+        "iterations": 40,
+        "factor": 0.3
+      }
+    ],
+    "5/7.5": [
+      "5",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 2,
+        "iterations": 40,
+        "factor": 0.3
+      }
+    ],
+    "5/10": [
+      "10",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 2,
+        "iterations": 40,
+        "factor": 0.3
+      }
+    ],
+    "5/12.5": [
+      "10",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 2,
+        "iterations": 40,
+        "factor": 0.3
+      }
+    ],
+    "5/15": [
+      "15",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 2,
+        "iterations": 40,
+        "factor": 0.3
+      }
+    ],
+    "12/-10": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "12/-7.5": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "12/-5": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "12/-2.5": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "12/0": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "12/2.5": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "12/5": [
+      "5",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "12/7.5": [
+      "5",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "12/10": [
+      "10",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "12/12.5": [
+      "10",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "12/15": [
+      "15",
+      {
+        "dictionary_size": 128,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "20/-10": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "20/-7.5": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "20/-5": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "20/-2.5": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "20/0": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "20/2.5": [
+      "0",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "20/5": [
+      "5",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "20/7.5": [
+      "5",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "20/10": [
+      "10",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "20/12.5": [
+      "10",
+      {
+        "dictionary_size": 256,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ],
+    "20/15": [
+      "15",
+      {
+        "dictionary_size": 128,
+        "inner_steps": 8,
+        "iterations": 12,
+        "factor": 0.3
+      }
+    ]
+  },
+  "nmse": "Pool error and energy within each path setting and fit. Average their dB NMSE equally."
+}

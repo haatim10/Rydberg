@@ -1,0 +1,34 @@
+{
+  "base_protocol_sha256": "0cbf68074087717c54566ce8eb042937c6d92a543085282d5d88aac070340109",
+  "test_seed": 20261211082,
+  "draws_per_path": 48,
+  "reference_db": [
+    5,
+    12,
+    20
+  ],
+  "snr_db": [
+    -10.0,
+    -7.5,
+    -5.0,
+    -2.5,
+    0.0,
+    2.5,
+    5.0,
+    7.5,
+    10.0,
+    12.5,
+    15.0
+  ],
+  "fits": [
+    9101,
+    9102,
+    9103
+  ],
+  "warm_sparse_rounds": 8,
+  "learned_stages": 10,
+  "freeze_learned_weights": true,
+  "design": "Replace only the spectral initializer of the learned receiver with round eight of the existing Sparse + EM solver. Keep the same observations, remaining sparse settings, and all ten learned stages. Recompute and check both standalone baselines.",
+  "use_warm_start_up_to_snr_db": 5.0,
+  "scope": "Exploratory re-use of the matched test bank. The cutoff is fixed from the earlier comparison. Compute the always-warm cascade as a separate diagnostic."
+}

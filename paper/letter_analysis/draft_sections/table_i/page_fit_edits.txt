@@ -1,0 +1,45 @@
+Manual edits for the tested five-page layout
+
+1. In main.tex, delete the line \IEEEtriggeratref{10} immediately before \bibliographystyle{IEEEtran}. Keep the bibliography commands. The local proof keeps \nocite{*} and includes all 17 bibliography entries, including OptShrink.
+
+2a. For Section V, select from \section{Numerical Results} up to, but excluding, \section{Conclusions}. Paste numerical_results.tex, which includes the Section V heading, Figure 2 and Table I. The table follows “All timings used one CPU thread.”
+
+2b. To use the shorter conclusion from the page-fit check, separately select from \section{Conclusions} through its final sentence and paste conclusions.tex. Stop before \nocite{*} or the first bibliography command. Each file contains its own section heading.
+
+3. In System Model change the system diagram inclusion to
+\includegraphics[width=.62\columnwidth]{figures/system_model.pdf}
+The results section supplied above already sets the NMSE figure to 0.86 of its full two-column width.
+
+4. After Training Without Channel Labels replace from “Algorithm~\ref{alg:receiver} summarises inference” through \end{algorithm}, inclusive, with the following shorter numbered algorithm. The detailed steps and equations are already in Section III.
+
+\begin{algorithm}[t]
+\caption{Learned Hankel receiver}\label{alg:receiver}
+\begin{algorithmic}[1]
+\Require $\mathbf Z,\mathbf S,\mathbf B,v$, trained weights $\Theta$
+\State Initialise $\mathbf G^{(0)}$ by the spectral method.
+\For{$t=0,\ldots,9$}
+  \State Compute the relaxed EM update using \eqref{eq:relaxed_em}.
+  \For{each user $k$}
+    \State Form the Hankel matrix and compute the eight features.
+    \State Set $\tau_{t,k},\beta_{t,k}$ by \eqref{eq:learned_controls}
+    and update $\mathbf g_k$ by \eqref{eq:learned_channel_update}.
+  \EndFor
+\EndFor
+\Ensure $\widehat{\mathbf G}=\mathbf G^{(10)}$
+\end{algorithmic}
+\end{algorithm}
+
+5. Replace from \subsection{Computational Complexity} through the sentence “The cost is excluding offline training.” with the following. The separate Convergence Properties subsection and its two displayed equations remain above this replacement.
+
+\subsection{Computational Complexity}
+
+For each stage, the EM update costs $O(NKP)$ and the Hankel
+filter costs $O(KN^3)$. Including spectral initialization and one
+pilot-matrix factorization, the cost of $T$ stages is
+\begin{multline}
+    O\bigl(
+    NP(K+1)^2+N(K+1)^3+PK^2+K^3\\
+    {}+T(NKP+KN^3)
+    \bigr).
+    \label{eq:receiver_complexity}
+\end{multline}

@@ -1,0 +1,44 @@
+{
+  "elements": [
+    32,
+    64,
+    128
+  ],
+  "users": 3,
+  "pilots": 30,
+  "snr_db": [
+    -5.0,
+    5.0,
+    15.0
+  ],
+  "reference_db": [
+    5.0,
+    20.0
+  ],
+  "path_regimes": [
+    [
+      "L2",
+      2
+    ],
+    [
+      "L4",
+      4
+    ],
+    [
+      "random3to7",
+      null
+    ]
+  ],
+  "draws_per_path_regime": 128,
+  "base_protocol_sha256": "91d461bd426d445d01fd3f533ad5e9532cce5916d3565d06ce95fc13682f56e5",
+  "extension_noise_seed": 20261212041,
+  "design": "Extend the archived K=3 channels using the same path angles, gains, pilots, and first 32 noise rows. Use independent noise for the added elements and nested subarrays. Recheck inference against the archived 32-element scores before retaining the shared anchor point.",
+  "learned": "Three original 30-context checkpoints, each evaluated separately, no retraining.",
+  "sparse": "Same frozen SNR/reference settings at all array sizes.",
+  "methods": [
+    "learned_9101",
+    "learned_9102",
+    "learned_9103",
+    "sparse_em"
+  ]
+}

@@ -1,0 +1,16 @@
+\begin{algorithm}[t]
+\caption{Learned Hankel receiver}\label{alg:receiver}
+\begin{algorithmic}[1]
+\Require $\mathbf Z,\mathbf S,\mathbf B,v$, trained weights $\Theta$
+\State Initialise $\mathbf G^{(0)}$ by the spectral method.
+\For{$t=0,\ldots,9$}
+  \State Compute the relaxed EM update using \eqref{eq:relaxed_em}.
+  \For{each user $k$}
+    \State Form the Hankel matrix and compute the eight features.
+    \State Set $\tau_{t,k},\beta_{t,k}$ by \eqref{eq:learned_controls}
+    and update $\mathbf g_k$ by \eqref{eq:learned_channel_update}.
+  \EndFor
+\EndFor
+\Ensure $\widehat{\mathbf G}=\mathbf G^{(10)}$
+\end{algorithmic}
+\end{algorithm}

@@ -1,0 +1,56 @@
+{
+  "array_elements": 32,
+  "users": 3,
+  "input_pilots": 30,
+  "reference_db": [
+    5,
+    12,
+    20
+  ],
+  "snr_db": [
+    -10.0,
+    -7.5,
+    -5.0,
+    -2.5,
+    0.0,
+    2.5,
+    5.0,
+    7.5,
+    10.0,
+    12.5,
+    15.0
+  ],
+  "path_settings": [
+    "2",
+    "4",
+    "random 3\u20137"
+  ],
+  "variants": [
+    "filter_off",
+    "smooth_fixed",
+    "adaptive_tau",
+    "adaptive_both",
+    "optshrink"
+  ],
+  "calibration_seed": 20261211081,
+  "calibration_snr_db": [
+    -10.0,
+    -5.0,
+    0.0,
+    5.0,
+    10.0,
+    15.0
+  ],
+  "calibration_draws_per_path": 16,
+  "calibration_holdout_pilots": 9,
+  "test_seed": 20261211082,
+  "test_draws_per_path": 48,
+  "checkpoints_sha256": {
+    "9101": "e383f56cbb811590068600193f327f978525bb4ba79acea9aba311c079cae87e",
+    "9102": "56fb99e0406e00adb36fc1045257c6d45a9bb18165488beb561d2d63c6f0bc76",
+    "9103": "e72b92e6e9da9fd6954e5ca6a90783c3f1c58296d9d54e9cbb751866afac8c7c"
+  },
+  "schedule": "Freeze the mean preactivation outputs per fit and stage on calibration observations.",
+  "rank": "One rank across stages, cases and fits. Select by minimum mean withheld Rician NLL.",
+  "nmse": "Pool error and energy within each path setting and fit. Average their dB NMSE equally."
+}

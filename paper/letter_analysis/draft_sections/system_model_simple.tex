@@ -1,0 +1,61 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+
+\begin{document}
+
+% Copy from here into your existing manuscript.
+\section{System Model and Problem Formulation}
+\label{sec:system_model}
+
+We consider a narrowband uplink with $K$ synchronized single-antenna users and an $N$-element Rydberg uniform linear array (ULA), as shown in Fig.~\ref{fig:system_model}. The array has half-wavelength spacing, and the channel remains constant over $P$ pilot slots.
+
+\begin{figure}[t]
+    \centering
+    % Replace the placeholder with your system model image.
+    \fbox{\parbox[c][2.8cm][c]{0.93\columnwidth}{\centering System model image}}
+    % \includegraphics[width=\columnwidth]{system_model.pdf}
+    \caption{Magnitude-based channel estimation with a Rydberg array and a known reference field.}
+    \label{fig:system_model}
+\end{figure}
+
+Let $\mathbf{G}=[\mathbf{g}_1,\ldots,\mathbf{g}_K]\in\mathbb{C}^{N\times K}$ be the unknown channel matrix. The channel from user $k$ to element $n$ is
+\begin{equation}
+    g_{nk}=\sum_{\ell=1}^{L_k}\alpha_{\ell k}
+    e^{-j\pi n\sin\theta_{\ell k}},
+    \quad n=0,\ldots,N-1,
+    \label{eq:channel_coefficient}
+\end{equation}
+where $L_k$, $\alpha_{\ell k}$, and $\theta_{\ell k}$ denote the path count, complex path gain, and arrival angle measured from broadside. These quantities are unknown. Angles are continuous rather than restricted to a grid. A small number of paths gives a sum of few spatial exponentials, which motivates Hankel filtering.
+
+The users send known pilots $\mathbf{S}\in\mathbb{C}^{K\times P}$. Following~\cite{cui2025atomic}, the received field combines with a known reference before magnitude measurement:
+\begin{equation}
+    \mathbf{Z}=|\mathbf{G}\mathbf{S}+\mathbf{B}+\mathbf{W}|,
+    \qquad W_{np}\sim\mathcal{CN}(0,v).
+    \label{eq:matrix_measurement}
+\end{equation}
+Here, $\mathbf{Z}\in\mathbb{R}_{\geq0}^{N\times P}$ contains the observations, $\mathbf{B}\in\mathbb{C}^{N\times P}$ is the calibrated reference, and magnitudes are taken entrywise. Noise samples are independent, with known complex variance $v$ and variance $v/2$ in each real and imaginary component. Receiver conversion gain is absorbed into the scaling; atomic and optical dynamics are not simulated. The reference makes the measured magnitude depend on the relative signal phase. We assume $\mathbf{S}\mathbf{S}^{H}$ is invertible for the subsequent channel-fitting step, without assuming orthogonal pilots.
+
+Define $a_{np}=|[\mathbf{G}\mathbf{S}+\mathbf{B}]_{np}|$. Gaussian noise before the magnitude operation gives Rician observations. For fixed $v$, their negative log-likelihood, up to terms independent of $\mathbf{G}$, is
+\begin{equation}
+    \mathcal{L}(\mathbf{G})=
+    \sum_{n=0}^{N-1}\sum_{p=1}^{P}
+    \left[\frac{a_{np}^{2}}{v}
+    -\log I_0\!\left(\frac{2Z_{np}a_{np}}{v}\right)\right],
+    \label{eq:negative_log_likelihood}
+\end{equation}
+where $I_0$ is the modified Bessel function of the first kind of order zero. Our goal is to estimate $\mathbf{G}$ from $(\mathbf{Z},\mathbf{S},\mathbf{B},v)$ by combining this observation model with spatial channel structure. The following section develops the Rician EM update and the classical and learned Hankel filters.
+
+% End of section to copy into your existing manuscript.
+
+% This bibliography makes this file self-contained.
+% In your manuscript, use your existing bibliography instead.
+\begin{thebibliography}{1}
+\bibitem{cui2025atomic}
+M.~Cui, Q.~Zeng, and K.~Huang, ``Towards atomic MIMO receivers,''
+\emph{IEEE Journal on Selected Areas in Communications},
+vol.~43, no.~3, pp.~659--673, 2025,
+doi: 10.1109/JSAC.2025.3531528.
+\end{thebibliography}
+
+\end{document}
