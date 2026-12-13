@@ -1,0 +1,90 @@
+{
+  "R1": {
+    "max_rel": 0.0,
+    "threshold": 1e-12,
+    "passed": true,
+    "batch": "first 256 original validation cases"
+  },
+  "R3": {
+    "loss_balance": {
+      "weights_by_snr": {
+        "-10": 2.5743,
+        "-5": 2.2036,
+        "0": 1.2994,
+        "5": 0.5108,
+        "10": 0.2514,
+        "15": 0.1187,
+        "20": 0.0419
+      },
+      "changed": true
+    },
+    "path_mix": {
+      "matched_counts": {
+        "2": 5462,
+        "4": 5461,
+        "None": 5461
+      },
+      "original_counts": {
+        "12": 1638,
+        "16": 1638,
+        "2": 1639,
+        "4": 1639,
+        "8": 1638,
+        "None": 8192
+      }
+    },
+    "extra_noise_features": {
+      "input_dim_off": 8,
+      "input_dim_on": 10,
+      "params_off": 188,
+      "params_on": 220,
+      "feature_constants": {
+        "logv_mean": -0.05183702189380279,
+        "logv_std": 2.3030065346494806,
+        "lrnr_mean": 2.8913781062624166,
+        "lrnr_std": 2.701355560863292
+      },
+      "output_rel_change": 0.0004755656991619617
+    },
+    "shrink_p": {
+      "rel_change_p4_vs_p2": 0.1479981690645218,
+      "p4_matches_formula_max_rel": 0.010850807286639567
+    }
+  },
+  "R4": {
+    "grep_hits": [],
+    "runtime_loaded_files": [
+      "b",
+      "conditions",
+      "s",
+      "sigma2",
+      "z"
+    ],
+    "runtime_ok": true,
+    "simulator_returns": 4,
+    "passed": true
+  },
+  "R5": {
+    "max_after_spread": 1.752983051397155,
+    "threshold": 2.0,
+    "passed": true,
+    "before_spread_init": 53.05359230459058,
+    "before_spread_trained": 17.871746381172436
+  },
+  "R2": {
+    "initial_state_matches": true,
+    "epoch1_train_nll_ours": 3.3774947323836386,
+    "epoch1_train_nll_original": 3.377494710031897,
+    "epoch1_val30_ours": 3.3787825438224384,
+    "epoch1_val30_original": 3.378782381849825,
+    "rel_train": 6.617846572603632e-09,
+    "rel_val": 4.79381609226648e-08,
+    "threshold": 1e-06,
+    "passed": true,
+    "epoch_seconds": 70.76210198499996,
+    "total_seconds": 77.71466724199996,
+    "original_platform": "macOS arm64 (Apple M2)",
+    "this_platform": "linux x86_64"
+  },
+  "runtime_s": 115.452683735
+}
