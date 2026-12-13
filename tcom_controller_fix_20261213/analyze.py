@@ -250,10 +250,11 @@ def curves():
             ep = [e["epoch"] for e in h]
             col, ls, _ = STYLE[a]
             ax[0].plot(ep, [e["train_nll"] for e in h], color=col, ls=ls, lw=1, label=a if s == SEEDS[0] else None)
-            ax[1].plot(ep, [e["selection_score"] for e in h], color=col, ls=ls, lw=1)
-            ax[1].plot(st["best_epoch"], st["best_score"], "o", color=col, ms=4)
+            s0 = h[0]["selection_score"]
+            ax[1].plot(ep, [1e3 * (e["selection_score"] - s0) for e in h], color=col, ls=ls, lw=1)
+            ax[1].plot(st["best_epoch"], 1e3 * (st["best_score"] - s0), "o", color=col, ms=4)
     ax[0].set_title("training NLL (unweighted)")
-    ax[1].set_title("selection score (validation; balanced except no-fix1)\ndot = selected epoch")
+    ax[1].set_title("selection score minus its epoch-1 value (x1e-3)\n(validation NLL; balanced except no-fix1); dot = selected epoch")
     for x in ax:
         x.set_xlabel("epoch")
         x.grid(alpha=.3)
